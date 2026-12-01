@@ -60,6 +60,7 @@ section{scroll-margin-top:6rem}
 </div>
 </section>
 
+<!-- 1. BERANDA -->
 <section id="hero">
   <div class="grid lg:grid-cols-12 gap-12 items-center">
     <div class="lg:col-span-5">
@@ -95,6 +96,7 @@ section{scroll-margin-top:6rem}
   </div>
 </section>
 
+<!-- 2. TENTANG -->
 <section id="about" class="space-y-8">
 <h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Tentang Saya</h2>
 <div class="grid lg:grid-cols-12 gap-8">
@@ -107,19 +109,7 @@ section{scroll-margin-top:6rem}
 </div>
 </section>
 
-<section id="skills" class="space-y-6">
-<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Keahlian</h2>
-<div id="skill-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-</section>
-
-<section id="projects" class="space-y-6">
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
-<div><h2 class="text-2xl sm:text-3xl font-extrabold">Proyek</h2><p class="text-slate-500 text-sm mt-1">Dua belas proyek dari kampus, magang, aplikasi web berbasis peta, dan karya desain.</p></div>
-<div id="tabs" class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold"></div>
-</div>
-<div id="project-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"></div>
-</section>
-
+<!-- 3. PENGALAMAN -->
 <section id="experience" class="space-y-8">
 <h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Pengalaman &amp; Organisasi</h2>
 <div class="grid lg:grid-cols-12 gap-8">
@@ -147,16 +137,34 @@ section{scroll-margin-top:6rem}
 </div>
 </section>
 
-<section id="certs" class="space-y-6">
-<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Sertifikasi &amp; Pelatihan</h2>
-<div id="cert-groups" class="space-y-8"></div>
-</section>
-
+<!-- 4. LISENSI -->
 <section id="licenses" class="space-y-6">
 <h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Lisensi</h2>
 <div id="license-grid" class="grid md:grid-cols-3 gap-6"></div>
 </section>
 
+<!-- 5. PROYEK -->
+<section id="projects" class="space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+<div><h2 class="text-2xl sm:text-3xl font-extrabold">Proyek</h2><p class="text-slate-500 text-sm mt-1">Dua belas proyek dari kampus, magang, aplikasi web berbasis peta, dan karya desain.</p></div>
+<div id="tabs" class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold"></div>
+</div>
+<div id="project-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"></div>
+</section>
+
+<!-- 6. KEAHLIAN -->
+<section id="skills" class="space-y-6">
+<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Keahlian</h2>
+<div id="skill-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</section>
+
+<!-- 7. SERTIFIKASI -->
+<section id="certs" class="space-y-6">
+<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Sertifikasi &amp; Pelatihan</h2>
+<div id="cert-groups" class="space-y-8"></div>
+</section>
+
+<!-- 8. KONTAK -->
 <section id="contact" class="rounded-3xl tg text-white p-8 sm:p-12 shadow-xl">
 <div class="grid lg:grid-cols-12 gap-8 items-center">
 <div class="lg:col-span-7 space-y-4">
@@ -200,7 +208,7 @@ section{scroll-margin-top:6rem}
 
 <script>
 const $=s=>document.querySelector(s);
-const NAV=[['hero','Beranda'],['about','Tentang'],['skills','Keahlian'],['projects','Proyek'],['experience','Pengalaman'],['certs','Sertifikasi'],['licenses','Lisensi'],['contact','Kontak']];
+const NAV=[['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
 const EDU=[
 ['D4 Teknik Informatika','Politeknik Negeri Malang','2024-2026','IPK 3.54/4.00','Integrasi Network Attached Storage (NAS) pada Sistem Manajemen File Berbasis Laravel di PT Kereta Api Indonesia Daop 7 Madiun. Mencakup aplikasi web, integrasi penyimpanan jaringan via SMB/CIFS, dan pengelolaan file di jaringan internal perusahaan.'],
 ['D3 Teknik Komputer','Politeknik Negeri Sriwijaya','2020-2023','IPK 3.47/4.00','Rancang Bangun Alat Pendeteksi Kebisingan dan Pemberi Peringatan Berbasis IoT pada Perpustakaan. Mencakup perancangan hardware, perakitan rangkaian, pemrograman ESP8266, dan integrasi Blynk.']];
