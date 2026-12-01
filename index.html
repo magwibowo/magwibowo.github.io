@@ -73,6 +73,22 @@ body {
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
+.profile-luma-box {
+  transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.profile-luma-box:hover {
+  transform: scale(1.015) translateY(-2px);
+}
+
+/* Drop-shadow langsung mengikuti kontur subjek foto */
+.photo-shadow {
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.42));
+  transition: filter 0.4s ease;
+}
+.profile-luma-box:hover .photo-shadow {
+  filter: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.55));
+}
+
 /* Latar Belakang Peta Jaringan Jalan Greater Malang + Titik Gradasi */
 .malang-map-bg {
     position: fixed;
@@ -154,10 +170,33 @@ section{scroll-margin-top:6rem}
   <div class="grid lg:grid-cols-12 gap-12 items-center">
     <div class="lg:col-span-5">
       <div class="clean-card rounded-3xl p-6 space-y-5 max-w-sm mx-auto lg:max-w-none">
-        <div class="relative rounded-2xl overflow-hidden aspect-square tg flex items-center justify-center text-white text-7xl font-black">
-          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_10%,_rgba(0,0,0,0.6)_100%)]"></div>
-          <img src="assets/foto-profil.png" alt="Foto M. Agung Wibowo" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
-        </div>
+       <div id="profile-box" class="profile-luma-box relative rounded-2xl overflow-hidden aspect-square tg flex items-center justify-center text-white text-7xl font-black cursor-pointer select-none">
+         <div class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,_transparent_15%,_rgba(0,0,0,0.45)_100%)]"></div>
+
+         <!-- Layer Dasar dengan drop-shadow mengikuti kontur foto -->
+         <img id="prof-base" src="assets/foto-profil.png" alt="M. Agung Wibowo" draggable="false" class="photo-shadow absolute inset-0 w-full h-full object-cover">
+
+         <!-- Layer Luma Fade dengan drop-shadow yang sama -->
+         <svg id="prof-luma-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="photo-shadow absolute inset-0 w-full h-full pointer-events-none opacity-0">
+            <defs>
+               <filter id="luma-matte-filter" color-interpolation-filters="sRGB">
+               <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0
+                                                      0.299 0.587 0.114 0 0
+                                                      0.299 0.587 0.114 0 0
+                                                      0     0     0     1 0"/>
+               <feComponentTransfer>
+                  <feFuncR id="luma-r" type="linear" slope="6" intercept="-5"/>
+                  <feFuncG id="luma-g" type="linear" slope="6" intercept="-5"/>
+                  <feFuncB id="luma-b" type="linear" slope="6" intercept="-5"/>
+               </feComponentTransfer>
+               </filter>
+               <mask id="luma-mask" mask-type="luminance">
+               <image id="prof-mask-img" href="assets/foto-profil.png" width="100" height="100" preserveAspectRatio="xMidYMid slice" filter="url(#luma-matte-filter)"/>
+               </mask>
+            </defs>
+            <image id="prof-next-img" href="assets/foto-profil.png" width="100" height="100" preserveAspectRatio="xMidYMid slice" mask="url(#luma-mask)"/>
+         </svg>
+         </div>
         <div class="flex flex-wrap gap-2 text-xs font-semibold">
           <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">Laravel</span>
           <span class="px-3 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-100 dark:border-teal-800">Next.js</span>
@@ -487,6 +526,104 @@ $('#theme-toggle').onclick = () => {
 initGreaterMalangMap();
 
 const NAV=[['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
+const PROFILE_THEMES = [
+  { src: 'assets/foto-profil.png',           },
+  { src: 'assets/foto-profil-pixel.png',     },
+  { src: 'assets/foto-profil-anime.png',     },
+  { src: 'assets/foto-profil-rotoscope.png', },
+];
+
+(function initProfileLumaSVG() {
+  const box = $('#profile-box');
+  const baseImg = $('#prof-base');
+  const lumaSvg = $('#prof-luma-svg');
+  const maskImg = $('#prof-mask-img');
+  const nextImg = $('#prof-next-img');
+  const lR = $('#luma-r'), lG = $('#luma-g'), lB = $('#luma-b');
+  const badge = $('#profile-badge');
+
+  if (!box || !baseImg || !lumaSvg) return;
+
+  // Cek gambar mana saja yang benar-benar ada di folder assets/
+  const validThemes = [];
+  PROFILE_THEMES.forEach(item => {
+    const tester = new Image();
+    tester.onload = () => validThemes.push(item);
+    tester.onerror = () => console.warn('Foto tema tidak ditemukan:', item.src);
+    tester.src = item.src;
+  });
+
+  let currentIdx = 0;
+  let animId = null;
+  let loopTimer = null;
+
+  function playLumaFade(toIdx, duration = 700) {
+    if (validThemes.length < 2) return;
+    const target = validThemes[toIdx % validThemes.length];
+    if (!target) return;
+
+    if (badge) badge.textContent = target.label;
+
+    // Pasang gambar tujuan ke layer mask & layer atas
+    maskImg.setAttribute('href', target.src);
+    nextImg.setAttribute('href', target.src);
+    lumaSvg.style.opacity = '1';
+
+    cancelAnimationFrame(animId);
+    const start = performance.now();
+    const slope = 5.5; // Kelembutan tepi luma
+
+    function step(now) {
+      const t = Math.min((now - start) / duration, 1);
+      // Ease in-out
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      // Intercept bergerak dari -slope (gelap total/tersembunyi) ke +1 (terang total/tampil penuh)
+      const intercept = -slope + ease * (slope + 1);
+      lR.setAttribute('slope', slope);
+      lG.setAttribute('slope', slope);
+      lB.setAttribute('slope', slope);
+      lR.setAttribute('intercept', intercept.toFixed(3));
+      lG.setAttribute('intercept', intercept.toFixed(3));
+      lB.setAttribute('intercept', intercept.toFixed(3));
+
+      if (t < 1) {
+        animId = requestAnimationFrame(step);
+      } else {
+        baseImg.src = target.src;
+        lumaSvg.style.opacity = '0';
+        currentIdx = toIdx % validThemes.length;
+      }
+    }
+
+    animId = requestAnimationFrame(step);
+  }
+
+  box.addEventListener('mouseenter', () => {
+    if (validThemes.length < 2) return;
+    if (badge) badge.classList.remove('opacity-0', 'translate-y-2');
+
+    playLumaFade(currentIdx + 1);
+    clearInterval(loopTimer);
+    loopTimer = setInterval(() => {
+      playLumaFade(currentIdx + 1);
+    }, 1700);
+  });
+
+  box.addEventListener('mouseleave', () => {
+    clearInterval(loopTimer);
+    if (badge) badge.classList.add('opacity-0', 'translate-y-2');
+    if (currentIdx !== 0) {
+      playLumaFade(0, 550);
+    }
+  });
+
+  box.addEventListener('click', () => {
+    if (validThemes.length < 2) return;
+    playLumaFade(currentIdx + 1);
+  });
+})();
+
 const EDU=[
 ['D4 Teknik Informatika','Politeknik Negeri Malang','2024-2026','IPK 3.54/4.00','Integrasi Network Attached Storage (NAS) pada Sistem Manajemen File Berbasis Laravel di PT Kereta Api Indonesia Daop 7 Madiun. Mencakup aplikasi web, integrasi penyimpanan jaringan via SMB/CIFS, dan pengelolaan file di jaringan internal perusahaan.'],
 ['D3 Teknik Komputer','Politeknik Negeri Sriwijaya','2020-2023','IPK 3.47/4.00','Rancang Bangun Alat Pendeteksi Kebisingan dan Pemberi Peringatan Berbasis IoT pada Perpustakaan. Mencakup perancangan hardware, perakitan rangkaian, pemrograman ESP8266, dan integrasi Blynk.']];
