@@ -48,11 +48,15 @@ section{scroll-margin-top:6rem}
 <section id="gallery" aria-label="Galeri foto">
 <div id="slider" class="relative rounded-3xl overflow-hidden clean-card aspect-[4/3] sm:aspect-[21/9]">
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
-<div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_40%,_rgba(0,0,0,0.6)_100%)]"></div>
-<button id="s-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-<button id="s-next" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-<div id="dots" class="absolute bottom-4 left-4 flex gap-2"></div>
-<p id="cap" class="absolute bottom-4 right-4 max-w-[60%] sm:max-w-xs text-right text-xs font-medium text-white bg-black/50 backdrop-blur px-3 py-2 rounded-xl"></p>
+<div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
+<div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-14 transition-opacity duration-300">
+<p class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md">Welcome to my Portofolio</p>
+<p class="mt-2 text-xs sm:text-base md:text-lg font-medium text-white/90 drop-shadow">M. Agung Wibowo</p>
+</div>
+<button id="s-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+<button id="s-next" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+<div id="dots" class="absolute bottom-4 left-4 z-10 flex gap-2"></div>
+<p id="cap" class="hidden absolute bottom-4 right-4 z-10 max-w-[60%] sm:max-w-xs text-right text-xs font-medium text-white bg-black/50 backdrop-blur px-3 py-2 rounded-xl"></p>
 </div>
 </section>
 
@@ -220,7 +224,8 @@ const P=[
 {s:'proyek-web-jurusan',c:'web',i:'school',t:'Website Jurusan Teknik Komputer',y:'2021',r:'FrontEnd Developer',o:'Teknik Komputer Polsri',d:['Website yang menampilkan Informasi seputar Jurusan Teknik Komputer Politeknik Negeri Sriwijaya.'],k:['Tampilan Daftar Dosen menggunakan Card'],tech:['CSS','Web Development']},
 {s:'proyek-social-on-stage',c:'design',i:'palette',t:'Social on Stage Instagram Carousel Design',y:'2020',r:'Graphic Designer',o:'Fakultas Hukum Universitas Lampung',d:['Desain feed Instagram berbentuk carousel sebagai materi publikasi sebelum acara Social on Stage Fakultas Hukum Universitas Lampung(@sos.fhunila).','Proyek ini menunjukkan pengalaman dalam desain grafis, publikasi digital, dan komunikasi visual untuk kebutuhan acara.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
 {s:'proyek-feeds-hmj-tekkom',c:'design',i:'image',t:'HMJ Teknik Komputer Polsri Instagram Feeds & Stories ',y:'2021-2022',r:'Graphic Designer',o:'HMJ Teknik Komputer Politeknik Negeri Sriwijaya (@hmjteknikkomputer)',d:['Desain feeds carousel Instagram untuk akun @hmjteknikkomputer sebagai materi publikasi himpunan mahasiswa.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
-{s:'proyek-feeds-osis-sman5',c:'design',i:'image',t:'OSIS SMAN 5 Palembang Instagram Feeds & Stories',y:'2018-2019',r:'Graphic Designer',o:'OSIS SMA Negeri 5 Palembang (@smanleestagram)',d:['Desain feeds carousel Instagram untuk akun @smanleestagram sebagai materi publikasi OSIS.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']}];const ORGS=[
+{s:'proyek-feeds-osis-sman5',c:'design',i:'image',t:'OSIS SMAN 5 Palembang Instagram Feeds & Stories',y:'2018-2019',r:'Graphic Designer',o:'OSIS SMA Negeri 5 Palembang (@smanleestagram)',d:['Desain feeds carousel Instagram untuk akun @smanleestagram sebagai materi publikasi OSIS.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']}];
+const ORGS=[
 ['HMJ Teknik Komputer Polsri','Ketua Media dan Informasi (Medinfo)','2021-2023','Terlibat dalam kegiatan organisasi di bidang media informasi dan publikasi.'],
 ['Google Developer Group on Campus Polsri','Core Team Mentor UI/UX','2022-2023','Mentor UI/UX di komunitas pengembang kampus: desain antarmuka, pengalaman pengguna, dan berbagi pengetahuan.'],
 ['Valter 2022 - Festival Multimedia dan Teknik Komputer','Ketua Pelaksana','2022','Memimpin koordinasi kegiatan dan pengelolaan acara mahasiswa Polsri.'],
@@ -284,10 +289,18 @@ window.addEventListener('hashchange',syncHash);
 function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{const e=$('#toast');e.textContent='Email disalin: '+t;e.classList.remove('-translate-y-40','opacity-0');setTimeout(()=>e.classList.add('-translate-y-40','opacity-0'),2500)})}
 
 let si=0,st;
-$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s[0]}" alt="${s[1]}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
+$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s[0]}" alt="${s[1]||'Welcome to my Portofolio - M. Agung Wibowo'}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
 $('#dots').innerHTML=SLIDES.map((_,n)=>`<button aria-label="Foto ${n+1}" class="dot w-2.5 h-2.5 rounded-full bg-white opacity-50"></button>`).join('');
 document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{goSlide(n);play()});
-function goSlide(n){si=(n+SLIDES.length)%SLIDES.length;$('#slides').style.transform=`translateX(-${si*100}%)`;$('#cap').textContent=SLIDES[si][1];document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('opacity-100',i===si);d.classList.toggle('opacity-50',i!==si)})}
+function goSlide(n){
+si=(n+SLIDES.length)%SLIDES.length;
+$('#slides').style.transform=`translateX(-${si*100}%)`;
+const hasCap=Boolean(SLIDES[si][1]);
+$('#hero-cap').classList.toggle('opacity-0',si!==0);
+$('#cap').classList.toggle('hidden',!hasCap);
+$('#cap').textContent=SLIDES[si][1]||'';
+document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('opacity-100',i===si);d.classList.toggle('opacity-50',i!==si)});
+}
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function play(){clearInterval(st);if(!reduceMotion)st=setInterval(()=>goSlide(si+1),5000)}
 $('#s-prev').onclick=()=>{goSlide(si-1);play()};
