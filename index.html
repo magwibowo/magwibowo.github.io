@@ -140,7 +140,7 @@ section{scroll-margin-top:6rem}
 <!-- 4. LISENSI -->
 <section id="licenses" class="space-y-6">
 <h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Lisensi</h2>
-<div id="license-grid" class="grid md:grid-cols-3 gap-6"></div>
+<div id="license-grid" class="grid md:grid-cols-3 gap-6 items-stretch"></div>
 </section>
 
 <!-- 5. PROYEK -->
@@ -206,6 +206,19 @@ section{scroll-margin-top:6rem}
 </div>
 </div>
 
+<!-- Modal Preview Gambar Sertifikat Lisensi -->
+<div id="img-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="im-title">
+<div class="clean-card rounded-3xl max-w-3xl w-full overflow-hidden">
+<div class="p-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-4">
+<h3 id="im-title" class="font-extrabold text-base sm:text-lg leading-tight"></h3>
+<button id="im-close" aria-label="Tutup pratinjau" class="p-2 rounded-xl bg-slate-100 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+</div>
+<div class="bg-slate-100 p-4 flex items-center justify-center max-h-[80vh] overflow-auto">
+<img id="im-src" src="" alt="" class="max-h-[72vh] w-auto rounded-xl shadow-md">
+</div>
+</div>
+</div>
+
 <script>
 const $=s=>document.querySelector(s);
 const NAV=[['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
@@ -243,10 +256,13 @@ const ORGS=[
 const CERTS=[
 ['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
 ['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]];
+
+/* Format LICENSES: [Judul, Penerbit, Tahun, ID, Link_Verifikasi_Opsional, Path_Gambar_Sertifikat] */
 const LICENSES=[
-['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026',''],
-['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46'],
-['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022']];
+['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026','','','assets/lisensi-network-admin.jpg'],
+['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46','','assets/lisensi-multimedia-designer.jpg'],
+['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022','','assets/lisensi-graphic-designer.jpg']];
+
 const SLIDES=[
   {img:'assets/foto-1.jpg',title:'Welcome to my Portofolio',sub:'M. Agung Wibowo'},
   {img:'assets/foto-2.jpeg',cap:'Pelaksanaan Magang di PT KAI'},
@@ -275,7 +291,35 @@ const cu=c=>c[4]||(c[1]==='Dicoding Indonesia'&&c[3]?'https://www.dicoding.com/c
 const cl=c=>cu(c)?`<a href="${cu(c)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 font-bold text-teal-700 hover:underline">Lihat sertifikat<i data-lucide="external-link" class="w-3 h-3"></i></a>`:'';
 $('#cert-groups').innerHTML=CERTS.map(g=>`<div class="space-y-3"><h3 class="font-extrabold flex items-center gap-2"><i data-lucide="${g[1]}" class="w-5 h-5 text-teal-600"></i>${g[0]}</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${g[2].map(c=>`<div class="clean-card rounded-2xl p-4 text-xs"><div class="font-bold text-sm leading-snug">${c[0]}</div><div class="text-slate-500 mt-1">${c[1]} (${c[2]})</div>${c[3]?`<div class="text-slate-400 mt-1">ID: ${c[3]}</div>`:''}${cl(c)}</div>`).join('')}</div></div>`).join('');
 
-$('#license-grid').innerHTML=LICENSES.map((l,n)=>`<div class="clean-card rounded-3xl p-6 space-y-3"><div class="w-11 h-11 rounded-2xl ${tone(n)[1]} border flex items-center justify-center"><i data-lucide="badge-check" class="w-5 h-5"></i></div><h3 class="font-extrabold leading-snug">${l[0]}</h3><div class="text-xs text-slate-500">${l[1]} (${l[2]})</div>${l[3]?`<div class="text-xs text-slate-400">ID: ${l[3]}</div>`:''}<div class="text-xs">${cl(l)}</div></div>`).join('');
+$('#license-grid').innerHTML=LICENSES.map((l,n)=>`
+<div class="clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition">
+  <div class="relative rounded-2xl overflow-hidden aspect-[16/10] ${tone(n)[1]} border flex flex-col items-center justify-center gap-1.5">
+    <i data-lucide="badge-check" class="w-10 h-10"></i>
+    <span class="text-[11px] font-semibold opacity-75">Sertifikat Lisensi</span>
+    ${l[5]?`<img src="${l[5]}" alt="Sertifikat ${l[0]}" loading="lazy" onclick="openImgModal('${l[5]}','${l[0].replace(/'/g,"\\'")}')" title="Klik untuk memperbesar" class="absolute inset-0 w-full h-full object-cover cursor-zoom-in hover:scale-105 transition duration-300" onerror="this.remove()">`:''}
+  </div>
+  <div class="flex-1 space-y-1.5">
+    <h3 class="font-extrabold leading-snug">${l[0]}</h3>
+    <div class="text-xs text-slate-500">${l[1]} (${l[2]})</div>
+    ${l[3]?`<div class="text-xs text-slate-400">ID: ${l[3]}</div>`:''}
+    <div class="text-xs">${cl(l)}</div>
+  </div>
+</div>`).join('');
+
+function openImgModal(src,title){
+  $('#im-title').textContent=title;
+  $('#im-src').src=src;
+  $('#im-src').alt='Sertifikat '+title;
+  $('#img-modal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  $('#im-close').focus();
+}
+function closeImgModal(){
+  $('#img-modal').classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+$('#im-close').onclick=closeImgModal;
+$('#img-modal').onclick=e=>{if(e.target.id==='img-modal')closeImgModal()};
 
 $('#tabs').innerHTML=[['all','Semua'],...Object.entries(CATS)].map(([k,l],n)=>`<button data-k="${k}" class="tab px-3.5 py-1.5 rounded-lg transition ${n?'text-slate-600':'bg-white text-teal-600 shadow-sm'}">${l}</button>`).join('');
 $('#project-grid').innerHTML=P.map((p,n)=>`<article data-c="${p.c}" class="pcard clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition"><div class="rounded-2xl overflow-hidden">${banner(p,n,'h-40')}</div><div class="flex-1"><div class="flex items-center gap-2 mb-2">${chip(CATS[p.c],tone(n)[1])}${chip(p.y)}</div><h3 class="font-extrabold text-lg leading-snug">${p.t}</h3><div class="text-xs font-semibold text-slate-500 mt-1">${p.r}</div><p class="text-xs text-slate-600 mt-2 leading-relaxed">${p.d[0]}</p></div><button onclick="openProject('${p.s}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-teal-50 hover:text-teal-700 font-bold text-xs flex items-center justify-between transition">Lihat detail proyek<i data-lucide="arrow-up-right" class="w-4 h-4"></i></button></article>`).join('');
@@ -296,7 +340,7 @@ function openProject(slug){if(showModal(slug)&&location.hash!=='#'+slug)location
 function closeModal(){$('#modal').classList.add('hidden');document.body.classList.remove('overflow-hidden');if(location.hash.startsWith('#proyek-'))history.pushState(null,'',location.pathname+location.search);}
 $('#m-close').onclick=closeModal;
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeImgModal();}});
 function syncHash(){if(!showModal(location.hash.slice(1))){$('#modal').classList.add('hidden');document.body.classList.remove('overflow-hidden');}}
 window.addEventListener('hashchange',syncHash);
 
