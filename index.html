@@ -50,8 +50,8 @@ section{scroll-margin-top:6rem}
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
 <div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
 <div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-14 transition-opacity duration-300">
-<p class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md">Welcome to my Portofolio</p>
-<p class="mt-2 text-xs sm:text-base md:text-lg font-medium text-white/90 drop-shadow">M. Agung Wibowo</p>
+<p id="hero-title" class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md"></p>
+<p id="hero-sub" class="mt-2 text-xs sm:text-base md:text-lg font-medium text-white/90 drop-shadow"></p>
 </div>
 <button id="s-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
 <button id="s-next" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
@@ -239,7 +239,13 @@ const LICENSES=[
 ['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026',''],
 ['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46'],
 ['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022']];
-const SLIDES=[['assets/foto-1.jpg'],['assets/foto-2.jpeg','Pelaksanaan Magang di PT KAI'],['assets/foto-3.jpg','Ketua Pelaksana Festival Multimedia dan Teknik Komputer'],['assets/foto-4.jpeg','Kegiatan Kelas di Polinema'],['assets/foto-5.jpeg','Mentor UI/UX di Google Developer Group on Campus Polsri']];
+const SLIDES = [
+  { img: 'assets/foto-1.jpg', title: 'Welcome to my Portofolio', sub: 'M. Agung Wibowo' },
+  { img: 'assets/foto-2.jpeg', cap: 'Pelaksanaan Magang di PT KAI' },
+  { img: 'assets/foto-3.jpg', cap: 'Ketua Pelaksana Festival Multimedia dan Teknik Komputer' },
+  { img: 'assets/foto-4.jpeg', cap: 'Kegiatan Kelas di Polinema' },
+  { img: 'assets/foto-5.jpeg', cap: 'Mentor UI/UX di Google Developer Group on Campus Polsri' }
+];
 const chip=(t,cls='bg-slate-100 text-slate-700 border-slate-200')=>`<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
 const tone=n=>n%2?['pg','text-pink-600 bg-pink-50 border-pink-100']:['tg','text-teal-700 bg-teal-50 border-teal-100'];
 const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
