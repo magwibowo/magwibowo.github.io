@@ -21,6 +21,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#F8FAFC;color:#1E293B
 .pg{background:linear-gradient(135deg,#F76B8A,#E11D48)}
 .soft{background:radial-gradient(circle at top right,rgba(20,167,160,.06),transparent 50%),radial-gradient(circle at bottom left,rgba(247,107,138,.05),transparent 50%)}
 section{scroll-margin-top:6rem}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -34,7 +36,7 @@ section{scroll-margin-top:6rem}
 <div class="w-10 h-10 rounded-xl tg flex items-center justify-center text-white font-black text-xl">AW</div>
 <div><span class="font-extrabold text-sm block leading-tight">M. Agung Wibowo, A.Md.T., S.Tr.Kom.</span></div>
 </a>
-<nav id="nav" class="hidden lg:flex items-center gap-0.75 bg-slate-100/90 p-1.5 rounded-full border border-slate-200 text-sm font-semibold"></nav>
+<nav id="nav" class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-full border border-slate-200 text-sm font-semibold"></nav>
 <div class="flex items-center gap-3">
 <a href="#contact" class="hidden sm:inline-flex tg text-white px-5 py-2.5 rounded-xl font-bold text-sm">Hubungi Saya</a>
 <button id="menu-btn" aria-label="Buka menu" class="lg:hidden p-2.5 rounded-xl bg-slate-100"><i data-lucide="menu" class="w-6 h-6"></i></button>
@@ -45,8 +47,9 @@ section{scroll-margin-top:6rem}
 
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pt-10 pb-24">
 
+<!-- GALERI SLIDER (Bisa di-swipe & drag) -->
 <section id="gallery" aria-label="Galeri foto">
-<div id="slider" class="relative rounded-3xl overflow-hidden clean-card aspect-[4/3] sm:aspect-[21/9]">
+<div id="slider" class="relative rounded-3xl overflow-hidden clean-card aspect-[4/3] sm:aspect-[21/9] select-none cursor-grab active:cursor-grabbing">
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
 <div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
 <div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-14 transition-opacity duration-300">
@@ -65,7 +68,6 @@ section{scroll-margin-top:6rem}
   <div class="grid lg:grid-cols-12 gap-12 items-center">
     <div class="lg:col-span-5">
       <div class="clean-card rounded-3xl p-6 space-y-5 max-w-sm mx-auto lg:max-w-none">
-        <!-- Ganti dengan fotomu: simpan sebagai assets/foto-profil.png -->
         <div class="relative rounded-2xl overflow-hidden aspect-square tg flex items-center justify-center text-white text-7xl font-black">
           <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_10%,_rgba(0,0,0,0.6)_100%)]"></div>
           <img src="assets/foto-profil.png" alt="Foto M. Agung Wibowo" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
@@ -111,7 +113,7 @@ section{scroll-margin-top:6rem}
 
 <!-- 3. PENGALAMAN -->
 <section id="experience" class="space-y-8">
-<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Pengalaman, Organisasi  &amp; Volunteer</h2>
+<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Pengalaman, Organisasi &amp; Volunteer</h2>
 <div class="grid lg:grid-cols-12 gap-8">
 <div class="lg:col-span-5 clean-card rounded-3xl p-6 sm:p-8 space-y-6 self-start">
 <h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="briefcase" class="w-5 h-5 text-teal-600"></i>Kerja Praktik</h3>
@@ -131,16 +133,22 @@ section{scroll-margin-top:6rem}
 </div>
 </div>
 <div class="lg:col-span-7">
-<h3 class="text-lg font-extrabold flex items-center gap-2 mb-4"><i data-lucide="users" class="w-5 h-5 text-pink-500"></i>Organisasi &amp; Kepemimpinan </h3>
+<h3 class="text-lg font-extrabold flex items-center gap-2 mb-4"><i data-lucide="users" class="w-5 h-5 text-pink-500"></i>Organisasi &amp; Kepemimpinan</h3>
 <div id="orgs" class="grid sm:grid-cols-2 gap-4"></div>
 </div>
 </div>
 </section>
 
-<!-- 4. LISENSI -->
+<!-- 4. LISENSI (Bisa di-slide horizontal) -->
 <section id="licenses" class="space-y-6">
-<h2 class="text-2xl sm:text-3xl font-extrabold border-b border-slate-200 pb-4">Lisensi</h2>
-<div id="license-grid" class="grid md:grid-cols-3 gap-6 items-stretch"></div>
+<div class="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+  <h2 class="text-2xl sm:text-3xl font-extrabold">Lisensi</h2>
+  <div class="flex gap-2">
+    <button id="lic-prev" aria-label="Lisensi sebelumnya" class="p-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+    <button id="lic-next" aria-label="Lisensi berikutnya" class="p-2 rounded-xl bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+  </div>
+</div>
+<div id="license-grid" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"></div>
 </section>
 
 <!-- 5. PROYEK -->
@@ -206,7 +214,6 @@ section{scroll-margin-top:6rem}
 </div>
 </div>
 
-<!-- Modal Preview Gambar Sertifikat Lisensi -->
 <div id="img-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="im-title">
 <div class="clean-card rounded-3xl max-w-3xl w-full overflow-hidden">
 <div class="p-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-4">
@@ -257,7 +264,6 @@ const CERTS=[
 ['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
 ['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]];
 
-/* Format LICENSES: [Judul, Penerbit, Tahun, ID, Link_Verifikasi_Opsional, Path_Gambar_Sertifikat] */
 const LICENSES=[
 ['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026','85492.2511.99.6.0014203.2026','','assets/lisensi-network-admin.jpg'],
 ['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46','','assets/lisensi-multimedia-designer.jpg'],
@@ -286,14 +292,13 @@ $('#skill-grid').innerHTML=SKILLS.map((s,n)=>`<div class="clean-card rounded-3xl
 
 $('#orgs').innerHTML=ORGS.map(o=>`<div class="clean-card rounded-2xl p-5 space-y-1"><div class="text-xs font-bold text-pink-600">${o[2]}</div><h4 class="font-extrabold leading-snug">${o[0]}</h4><div class="text-xs font-semibold text-teal-700">${o[1]}</div><p class="text-xs text-slate-600 leading-relaxed pt-1">${o[3]}</p></div>`).join('');
 
-/* Link sertifikat: isi elemen ke-5 tiap baris dengan URL penuh, mis. [...,'2026','ID','https://...'].
-   Jika kosong, sertifikat Dicoding otomatis memakai https://www.dicoding.com/certificates/<ID>. */
 const cu=c=>c[4]||(c[1]==='Dicoding Indonesia'&&c[3]?'https://www.dicoding.com/certificates/'+encodeURIComponent(c[3]):'');
 const cl=c=>cu(c)?`<a href="${cu(c)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 font-bold text-teal-700 hover:underline">Lihat sertifikat<i data-lucide="external-link" class="w-3 h-3"></i></a>`:'';
 $('#cert-groups').innerHTML=CERTS.map(g=>`<div class="space-y-3"><h3 class="font-extrabold flex items-center gap-2"><i data-lucide="${g[1]}" class="w-5 h-5 text-teal-600"></i>${g[0]}</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${g[2].map(c=>`<div class="clean-card rounded-2xl p-4 text-xs"><div class="font-bold text-sm leading-snug">${c[0]}</div><div class="text-slate-500 mt-1">${c[1]} (${c[2]})</div>${c[3]?`<div class="text-slate-400 mt-1">ID: ${c[3]}</div>`:''}${cl(c)}</div>`).join('')}</div></div>`).join('');
 
+/* Render Lisensi sebagai kartu yang bisa di-slide horizontal */
 $('#license-grid').innerHTML=LICENSES.map((l,n)=>`
-<div class="clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition">
+<div class="snap-start shrink-0 w-[85%] sm:w-[46%] lg:w-[31.5%] clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition">
   <div class="relative rounded-2xl overflow-hidden aspect-[16/10] ${tone(n)[1]} border flex flex-col items-center justify-center gap-1.5">
     <i data-lucide="badge-check" class="w-10 h-10"></i>
     <span class="text-[11px] font-semibold opacity-75">Sertifikat Lisensi</span>
@@ -306,6 +311,10 @@ $('#license-grid').innerHTML=LICENSES.map((l,n)=>`
     <div class="text-xs">${cl(l)}</div>
   </div>
 </div>`).join('');
+
+const licGrid=$('#license-grid');
+$('#lic-prev').onclick=()=>licGrid.scrollBy({left:-licGrid.clientWidth*0.75,behavior:'smooth'});
+$('#lic-next').onclick=()=>licGrid.scrollBy({left:licGrid.clientWidth*0.75,behavior:'smooth'});
 
 function openImgModal(src,title){
   $('#im-title').textContent=title;
@@ -347,8 +356,9 @@ window.addEventListener('hashchange',syncHash);
 
 function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{const e=$('#toast');e.textContent='Email disalin: '+t;e.classList.remove('-translate-y-40','opacity-0');setTimeout(()=>e.classList.add('-translate-y-40','opacity-0'),2500)})}
 
+/* GALERI SLIDER + SWIPE & DRAG */
 let si=0,st;
-$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${s.cap||s.title}" class="absolute inset-0 w-full h-full object-cover" onerror="console.error('Gagal memuat gambar:',this.src);this.remove()"></div>`).join('');
+$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${s.cap||s.title}" draggable="false" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
 $('#dots').innerHTML=SLIDES.map((_,n)=>`<button aria-label="Foto ${n+1}" class="dot w-2.5 h-2.5 rounded-full bg-white opacity-50"></button>`).join('');
 document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{goSlide(n);play()});
 function goSlide(n){
@@ -374,8 +384,25 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function play(){clearInterval(st);if(!reduceMotion)st=setInterval(()=>goSlide(si+1),5000)}
 $('#s-prev').onclick=()=>{goSlide(si-1);play()};
 $('#s-next').onclick=()=>{goSlide(si+1);play()};
-$('#slider').addEventListener('mouseenter',()=>clearInterval(st));
-$('#slider').addEventListener('mouseleave',play);
+
+const sliderEl=$('#slider');
+let startX=0,isDown=false;
+sliderEl.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;clearInterval(st)},{passive:true});
+sliderEl.addEventListener('touchend',e=>{
+  const diff=e.changedTouches[0].clientX-startX;
+  if(Math.abs(diff)>40)goSlide(diff<0?si+1:si-1);
+  play();
+});
+sliderEl.addEventListener('mousedown',e=>{if(e.target.closest('button'))return;isDown=true;startX=e.clientX;clearInterval(st)});
+window.addEventListener('mouseup',e=>{
+  if(!isDown)return;
+  isDown=false;
+  const diff=e.clientX-startX;
+  if(Math.abs(diff)>40)goSlide(diff<0?si+1:si-1);
+  play();
+});
+sliderEl.addEventListener('mouseenter',()=>clearInterval(st));
+sliderEl.addEventListener('mouseleave',()=>{if(!isDown)play()});
 goSlide(0);play();
 
 lucide.createIcons();
