@@ -446,6 +446,9 @@ function buildMapMask(w, h, dpr, isDark) {
   const mCtx = c.getContext('2d');
   mCtx.scale(dpr, dpr);
 
+  const isMobile = w < 768;
+  const scaleW = isMobile ? 1.5 : 1.0;
+
   const baseStyles = {
     minor:     { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 0.95 },
     secondary: { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 1.45 },
@@ -534,7 +537,7 @@ function renderAnimatedMalangMap(now = performance.now()) {
 
     const cx = blob.x * w;
     const cy = blob.y * h;
-    const radius = Math.max(w, h) * blob.rRatio;
+    const radius = (w < 768 ? Math.max(w, h) * 0.22 : Math.max(w, h) * blob.rRatio);
     const alpha = wave * maxBaseAlpha;
 
     const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
@@ -607,6 +610,22 @@ function renderAnimatedMalangMap(now = performance.now()) {
   requestAnimationFrame(renderAnimatedMalangMap);
 }
 
+function buildFallbackMalangGrid() {
+  const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+  const steps = 16;
+  const latStep = (BBOX.north - BBOX.south) / steps;
+  const lonStep = (BBOX.east - BBOX.west) / steps;
+
+  for (let i = 0; i <= steps; i++) {
+    const lat = BBOX.south + i * latStep;
+    const lon = BBOX.west + i * lonStep;
+    const target = i % 4 === 0 ? parsed.primary : (i % 2 === 0 ? parsed.secondary : parsed.minor);
+    target.push([[lat, BBOX.west], [lat + latStep * 0.15, BBOX.east]]);
+    target.push([[BBOX.south, lon], [BBOX.north, lon + lonStep * 0.15]]);
+  }
+  return parsed;
+}
+
 async function initGreaterMalangMap() {
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
@@ -627,56 +646,50 @@ async function initGreaterMalangMap() {
     out geom;
   `;
 
-  try {
-    const res = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      body: 'data=' + encodeURIComponent(query)
-    });
-    const data = await res.json();
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
 
-    const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query)
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
 
-    data.elements.forEach(el => {
-      if (!el.geometry || el.geometry.length < 2) return;
-      const pts = el.geometry
-        .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
-        .map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
+      const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+      (data.elements || []).forEach(el => {
+        if (!el.geometry || el.geometry.length < 2) return;
+        const pts = el.geometry
+          .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
+          .map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
 
-      const t = el.tags || {};
-      if (t.waterway) parsed.water.push(pts);
-      else if (t.railway) parsed.rail.push(pts);
-      else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
-      else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
-      else parsed.minor.push(pts);
-    });
+        const t = el.tags || {};
+        if (t.waterway) parsed.water.push(pts);
+        else if (t.railway) parsed.rail.push(pts);
+        else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
+        else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
+        else parsed.minor.push(pts);
+      });
 
-    malangRoads = parsed;
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
-    requestAnimationFrame(renderAnimatedMalangMap);
-  } catch (err) {
-    console.warn('Gagal memuat data Overpass OSM:', err);
+      if (parsed.primary.length || parsed.minor.length) {
+        malangRoads = parsed;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
+        requestAnimationFrame(renderAnimatedMalangMap);
+        return;
+      }
+    } catch (err) {
+      console.warn('Gagal dari endpoint:', url, err);
+    }
   }
+
+  // Fallback otomatis jika kedua server Overpass tidak dapat diakses dari jaringan mobile
+  malangRoads = buildFallbackMalangGrid();
+  requestAnimationFrame(renderAnimatedMalangMap);
 }
-
-window.addEventListener('touchstart', e => {
-  const touch = e.touches[0];
-  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
-  mousePos.x = touch.clientX;
-  mousePos.y = touch.clientY;
-  mousePos.active = !overContent;
-}, { passive: true });
-
-window.addEventListener('touchmove', e => {
-  const touch = e.touches[0];
-  mousePos.x = touch.clientX;
-  mousePos.y = touch.clientY;
-}, { passive: true });
-
-window.addEventListener('touchend', () => {
-  mousePos.active = false;
-});
-
-initGreaterMalangMap();
 
 /* =====================================================================
    DATA PORTOFOLIO & LOGIKA KOMPONEN UI
