@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>M. Agung Wibowo Portofolio</title>
-<meta name="description" content="Building Digital Solutions Through Technology, Creativity, and Innovation. Portofolio M. Agung Wibowo.">
+<meta name="description" content="Designing intuitive interfaces, Engineering scalable solutions. Portofolio M. Agung Wibowo.">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,7 @@ if(localStorage.theme==='dark'||(!('theme' in localStorage)&&window.matchMedia('
 html.dark {
   --bg-page: #0B1120;
   --text-main: #F1F5F9;
-  --card-bg: rgba(15, 23, 42, 0.82);
+  --card-bg: rgba(15, 23, 42, 0.85);
   --card-border: #1E293B;
 }
 
@@ -108,7 +108,7 @@ section{scroll-margin-top:6rem}
 <div id="toast" class="fixed top-5 right-5 z-[60] -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold"></div>
 
 <!-- NAVBAR SEMI-TRANSPARAN DENGAN LOGO SUNGGUHAN -->
-<header class="sticky top-0 z-40 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
+<header class="sticky top-0 z-40 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
     <a href="#hero" class="flex items-center gap-3 group">
       <img src="assets/nav-logo.svg" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
@@ -137,9 +137,9 @@ section{scroll-margin-top:6rem}
 <div id="slider" class="relative rounded-3xl overflow-hidden clean-card aspect-[4/3] sm:aspect-[21/9] select-none cursor-grab active:cursor-grabbing">
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
 <div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
-<div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6 sm:px-14 transition-opacity duration-300">
-  <p id="hero-title" class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md"></p>
-  <p id="hero-sub" class="mt-2 text-xs sm:text-base md:text-lg font-medium text-white/90 drop-shadow"></p>
+<div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-8 sm:px-16 transition-opacity duration-300">
+  <p id="hero-title" class="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight drop-shadow-md"></p>
+  <p id="hero-sub" class="mt-3 text-sm sm:text-lg md:text-xl font-medium text-white/90 drop-shadow"></p>
 </div>
 <button id="s-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
 <button id="s-next" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
@@ -346,14 +346,15 @@ $('#theme-toggle').onclick=()=>{
 /* =====================================================================
    RENDERER PETA GREATER MALANG (DESKTOP + MOBILE + TOUCH + FALLBACK)
    ===================================================================== */
-const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.705 };
-const CACHE_KEY = 'greater_malang_osm_v1';
+const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
+const CACHE_KEY = 'greater_malang_osm_v2';
 let malangRoads = null;
 let mapMaskCanvas = null;
 let mapMaskSize = { w: 0, h: 0, dark: null };
 let mousePos = { x: -9999, y: -9999, active: false };
 let hoverIntensity = 0;
 
+// 48 Titik Landmark & Simpang Penting (Klojen, Sawojajar, Sukun, Dieng-Tidar, Tumpang)
 const MALANG_NODES = [
   // Kecamatan Klojen (Pusat Kota)
   { lat: -7.9771, lon: 112.6340, color: '#0F766E', r: 2.0 }, // Bundaran Tugu Malang
@@ -368,7 +369,7 @@ const MALANG_NODES = [
   { lat: -7.9648, lon: 112.6335, color: '#0F766E', r: 1.5 }, // Celaket
   { lat: -7.9745, lon: 112.6282, color: '#9D174D', r: 1.5 }, // Stadion Gajayana
 
-  // Sawojajar & Madyopuro (Diperbanyak)
+  // Sawojajar & Madyopuro
   { lat: -7.9735, lon: 112.6625, color: '#0F766E', r: 2.0 }, // Danau Toba Sawojajar
   { lat: -7.9685, lon: 112.6585, color: '#9D174D', r: 1.5 }, // Danau Ranau / Sawojajar Utara
   { lat: -7.9775, lon: 112.6565, color: '#0F766E', r: 1.5 }, // Danau Bratan / Sawojajar Barat
@@ -378,7 +379,7 @@ const MALANG_NODES = [
   { lat: -7.9865, lon: 112.6615, color: '#0F766E', r: 1.5 }, // Kedungkandang / Ki Ageng Gribig
   { lat: -7.9625, lon: 112.6635, color: '#9D174D', r: 1.5 }, // Sulfat Timur / Pandanwangi
 
-  // Sukun & Sekitarnya (Diperbanyak)
+  // Sukun & Sekitarnya
   { lat: -7.9895, lon: 112.6155, color: '#0F766E', r: 2.0 }, // Simpang Empat Sukun / Klayatan
   { lat: -7.9835, lon: 112.6242, color: '#9D174D', r: 1.5 }, // Kasin / Arif Margono
   { lat: -7.9945, lon: 112.6125, color: '#0F766E', r: 1.5 }, // Bandulan / Raya Candi
@@ -387,7 +388,7 @@ const MALANG_NODES = [
   { lat: -7.9875, lon: 112.6055, color: '#9D174D', r: 1.5 }, // Mulyorejo / Tebo
   { lat: -7.9925, lon: 112.6245, color: '#0F766E', r: 1.5 }, // Tanjungrejo
 
-  // Dieng - Tidar & Malang Barat (Diperbanyak)
+  // Dieng - Tidar & Malang Barat
   { lat: -7.9720, lon: 112.6065, color: '#9D174D', r: 2.0 }, // Cyber Mall / Raya Langsep
   { lat: -7.9625, lon: 112.6085, color: '#0F766E', r: 1.5 }, // Galunggung / Dieng Atas
   { lat: -7.9675, lon: 112.5985, color: '#9D174D', r: 1.5 }, // Lembah Dieng / Pisang Candi
@@ -397,7 +398,7 @@ const MALANG_NODES = [
   { lat: -7.9665, lon: 112.5865, color: '#9D174D', r: 1.5 }, // Kalisongo / Dau Selatan
   { lat: -7.9792, lon: 112.6168, color: '#0F766E', r: 1.5 }, // Terusan Dieng / Bareng
 
-  // Koridor Timur: Pakis - Tumpang (Diperbanyak)
+  // Koridor Timur: Pakis - Tumpang
   { lat: -7.9635, lon: 112.6945, color: '#0F766E', r: 1.5 }, // Sekarpuro / Bandara Abd. Saleh
   { lat: -7.9725, lon: 112.7125, color: '#9D174D', r: 1.5 }, // Asrikaton / Pakis
   { lat: -7.9815, lon: 112.7285, color: '#0F766E', r: 1.5 }, // Kedungrejo / Jeru Tumpang
@@ -406,7 +407,7 @@ const MALANG_NODES = [
   { lat: -8.0085, lon: 112.7515, color: '#9D174D', r: 1.5 }, // Candi Jago / Tumpang Selatan
   { lat: -7.9965, lon: 112.7585, color: '#0F766E', r: 1.5 }, // Bokor / Tumpang Utara
 
-  // Koridor Kampus & Utara (Pelengkap)
+  // Koridor Kampus & Utara
   { lat: -7.9465, lon: 112.6156, color: '#0F766E', r: 2.0 }, // Polinema / Soekarno-Hatta
   { lat: -7.9525, lon: 112.6138, color: '#9D174D', r: 1.5 }, // Universitas Brawijaya (UB)
   { lat: -7.9602, lon: 112.6175, color: '#0F766E', r: 1.5 }, // Universitas Negeri Malang (UM)
@@ -415,20 +416,21 @@ const MALANG_NODES = [
   { lat: -7.9885, lon: 112.6415, color: '#9D174D', r: 1.5 }, // Jodipan / Muharto
   { lat: -7.9985, lon: 112.6365, color: '#0F766E', r: 1.5 }  // Mergosono
 ];
+
 const ELEMENT_PALETTE = {
   light: [
-    [94, 234, 212],  // Soft Mint Teal
-    [45, 212, 191],  // Soft Teal
-    [103, 232, 249], // Soft Cyan
-    [110, 231, 183], // Soft Emerald
-    [125, 211, 252]  // Soft Sky
+    [15, 118, 110],  // Deep Teal (#0F766E)
+    [17, 94, 89],    // Darker Teal (#115E59)
+    [14, 116, 144],  // Deep Cyan (#0E7490)
+    [4, 120, 87],    // Deep Emerald (#047857)
+    [3, 105, 161]    // Deep Sky (#0369A1)
   ],
   dark: [
-    [13, 148, 136],  // Muted Teal
-    [15, 118, 110],  // Deep Teal
-    [8, 145, 178],   // Muted Cyan
-    [5, 150, 105],   // Muted Emerald
-    [2, 132, 199]    // Muted Sky
+    [17, 94, 89],    // Darker Teal (#115E59)
+    [19, 78, 74],    // Very Deep Teal (#134E4A)
+    [21, 94, 117],   // Darker Cyan (#155E75)
+    [6, 95, 70],     // Darker Emerald (#065F46)
+    [7, 89, 133]     // Darker Sky (#075985)
   ]
 };
 
@@ -484,11 +486,11 @@ function buildMapMask(w, h, dpr, isDark) {
   const scaleW = w < 768 ? 1.15 : 1.0;
 
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(255, 255, 255, 1)', width: 0.95 * scaleW },
-    secondary: { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW },
-    primary:   { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(255, 255, 255, 1)', width: 2.10 * scaleW },
-    water:     { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(255, 255, 255, 1)', width: 2.50 * scaleW },
-    rail:      { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW, dash: [5, 4] }
+    minor:     { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 0.95 * scaleW },
+    secondary: { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW },
+    primary:   { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 2.10 * scaleW },
+    water:     { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 2.50 * scaleW },
+    rail:      { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW, dash: [5, 4] }
   };
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
@@ -525,7 +527,8 @@ function renderAnimatedMalangMap(now = performance.now()) {
 
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const dpr = w < 768 ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
+  const isMobile = w < 768;
+  const dpr = isMobile ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
   const isDark = document.documentElement.classList.contains('dark');
 
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -544,7 +547,7 @@ function renderAnimatedMalangMap(now = performance.now()) {
 
   ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
 
-  const bgRGB = isDark ? [11, 17, 32] : [248, 250, 252];
+  const bgRGB = isDark ? [11, 17, 32] : [255, 255, 255];
   const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
 
   baseGlowCanvas.width = Math.round(w * dpr);
@@ -553,10 +556,9 @@ function renderAnimatedMalangMap(now = performance.now()) {
   bCtx.scale(dpr, dpr);
   bCtx.globalCompositeOperation = 'source-over';
 
-  const isMobile = w < 768;
   const maxBaseAlpha = isDark
-  ? (isMobile ? 0.30 : 0.42)
-  : (isMobile ? 0.16 : 0.25);
+    ? (isMobile ? 0.30 : 0.42)
+    : (isMobile ? 0.16 : 0.25);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -602,7 +604,7 @@ function renderAnimatedMalangMap(now = performance.now()) {
     const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
 
     const hoverRadius = isMobile ? Math.min(w, h) * 0.28 : Math.max(w, h) * 0.14;
-    const maxHoverAlpha = isDark ? 0.68 : 0.40;
+    const maxHoverAlpha = isDark ? 0.68 : 0.38;
     const hAlpha = hoverIntensity * maxHoverAlpha;
 
     const hGrad = hCtx.createRadialGradient(
@@ -621,30 +623,25 @@ function renderAnimatedMalangMap(now = performance.now()) {
     ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
   }
 
-  // 3. Titik Node Koordinat Greater Malang (Kelap-Kelip Organik)
-  // 3. Titik Node Koordinat Greater Malang (Kelap-Kelip Pink)
+  // Titik Node Koordinat Greater Malang (Kelap-Kelip Pink)
   MALANG_NODES.forEach((node, idx) => {
     const [x, y] = projectCoord(node.lat, node.lon, w, h);
 
-    // Gelombang kelap-kelip individual
     const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
     const blinkPhase = idx * 1.37;
     const pulse = (Math.sin(now * blinkSpeed + blinkPhase) + 1) / 2;
     const easePulse = pulse * pulse * (3 - 2 * pulse);
 
-    // Warna Pink konsisten (Soft Pink di Light Mode, Vivid Pink di Dark Mode)
     const activeColor = isDark ? '#EC4899' : '#F472B6';
 
     const haloHex = Math.round(5 + easePulse * 35).toString(16).padStart(2, '0');
     const coreHex = Math.round(24 + easePulse * 176).toString(16).padStart(2, '0');
 
-    // Lingkaran luar (halo)
     ctx.beginPath();
     ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
     ctx.fillStyle = activeColor + haloHex;
     ctx.fill();
 
-    // Lingkaran inti
     ctx.beginPath();
     ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
     ctx.fillStyle = activeColor + coreHex;
@@ -879,7 +876,7 @@ const P=[
 {s:'proyek-sports-field',c:'web',i:'calendar-days',t:'Sports Field Rental Information System',y:'2025',r:'Frontend Developer',d:['Antarmuka website sistem informasi penyewaan lapangan olahraga yang dibangun dengan Next.js.'],k:['Tampilan dashboard','Halaman daftar penyewaan','Antarmuka pemesanan lapangan olahraga'],tech:['Next.js','JavaScript','Frontend Development']},
 {s:'proyek-healthcare',c:'web',i:'heart-pulse',t:'Polinema Healthcare Information System',y:'2022',r:'Full Stack Developer',d:['Sistem informasi kesehatan Politeknik Negeri Malang berbasis Laravel.'],k:['Fitur chat telemedicine','Tampilan antarmuka percakapan untuk komunikasi di dalam sistem'],tech:['Laravel','PHP','Web Development']},
 {s:'proyek-noise-detection',c:'iot',i:'volume-2',t:'IoT Noise Detection and Warning System',y:'2022',r:'IoT Engineer',d:['Alat pendeteksi kebisingan dan pemberi peringatan berbasis IoT untuk lingkungan perpustakaan. Proyek ini juga menjadi tugas akhir D3 Teknik Komputer.'],k:['Perancangan perangkat keras','Perakitan rangkaian elektronik','Pemrograman ESP8266','Integrasi Blynk sebagai antarmuka pemantauan'],tech:['ESP8266','Blynk','IoT','Electronics','Microcontroller Programming']},
-{s:'proyek-it-lrt-checklist',c:'web',i:'clipboard-check',t:'IT and LRT Equipment Checklist Information System',y:'2022',r:'Backend Developer',o:'PT Kereta Api Indonesia Divre III Palembang',d:['Website PHP Native untuk mendukung pengelolaan checklist perangkat IT dan LRT.','Sistem menyediakan fitur checklist untuk staf IT dan fitur pelaporan bagi manajer untuk memeriksa hasil pemeriksaan perangkat di lingkup Divre III Palembang.'],k:['Fitur checklist untuk staf IT','Fitur pelaporan untuk manajer'],tech:['PHP Native','Web Development','Database']},
+{s:'proyek-it-lrt-checklist',c:'web',i:'clipboard-check',t:'IT and LRT Equipment Checklist Information System',y:'2022',r:'Backend Developer',o:'PT Kereta Api Indonesia Divre III Palembang',d:['Website PHP Native untuk mendukung pengelolaan checklist perangkat IT dan LRT.','Sistem menyediakan fitur checklist untuk staf IT dan fitur pelaporan bagi manajer untuk memeriksa hasil pemeriksaan perangkat di lingkup Divre III Palembang.'],k:['Fitur checklist untuk staf IT','Fitur pelaporan bagi manajer'],tech:['PHP Native','Web Development','Database']},
 {s:'proyek-karai-hampers',c:'web',i:'shopping-bag',t:'Karai Hampers Catalog Design',y:'2021',r:'FrontEnd Developer',o:'Karai Hampers',d:['Perancangan website yang berisikan Katalog macam-macam Hampers.'],k:['Membuat Katalog pada perancangan website'],tech:['Bootstrap','CSS','Web Development']},
 {s:'proyek-web-jurusan',c:'web',i:'school',t:'Website Jurusan Teknik Komputer',y:'2021',r:'FrontEnd Developer',o:'Teknik Komputer Polsri',d:['Website yang menampilkan Informasi seputar Jurusan Teknik Komputer Politeknik Negeri Sriwijaya.'],k:['Tampilan Daftar Dosen menggunakan Card'],tech:['CSS','Web Development']},
 {s:'proyek-social-on-stage',c:'design',i:'palette',t:'Social on Stage Instagram Carousel Design',y:'2020',r:'Graphic Designer',o:'Fakultas Hukum Universitas Lampung',d:['Desain feed Instagram berbentuk carousel sebagai materi publikasi sebelum acara Social on Stage Fakultas Hukum Universitas Lampung(@sos.fhunila).','Proyek ini menunjukkan pengalaman dalam desain grafis, publikasi digital, dan komunikasi visual untuk kebutuhan acara.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
@@ -904,14 +901,14 @@ const LICENSES=[
 ['TOEIC (Test of English for International Communication) ETS','International Test Center','2026','No. 2082418','https://www.itc-indonesia.co.id/itcosv/logintaker.php','assets/lisensi-toeic.jpg'],
 ['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022','','assets/lisensi-graphic-designer.jpg']];
 
-const SLIDES = [
-  { img: 'assets/foto-1.jpg', title: 'Designing intuitive interfaces, Engineering scalable solutions' },
-  { img: 'assets/foto-2.jpeg', cap: 'Pelaksanaan Magang di PT KAI' },
-  { img: 'assets/foto-3.jpg', cap: 'Ketua Pelaksana Festival Multimedia dan Teknik Komputer' },
-  { img: 'assets/foto-4.jpeg', cap: 'Kegiatan Kelas di Polinema' },
-  { img: 'assets/foto-5.jpeg', cap: 'Mentor UI/UX di Google Developer Group on Campus Polsri' }
+const SLIDES=[
+  {img:'assets/foto-1.jpg',title:'Designing intuitive interfaces,<br>Engineering scalable solutions'},
+  {img:'assets/foto-2.jpeg',cap:'Pelaksanaan Magang di PT KAI'},
+  {img:'assets/foto-3.jpg',cap:'Ketua Pelaksana Festival Multimedia dan Teknik Komputer'},
+  {img:'assets/foto-4.jpeg',cap:'Kegiatan Kelas di Polinema'},
+  {img:'assets/foto-5.jpeg',cap:'Mentor UI/UX di Google Developer Group on Campus Polsri'}
 ];
-  
+
 const chip=(t,cls='bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700')=>`<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
 const tone=n=>n%2?['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800']:['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
 const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
@@ -1000,7 +997,7 @@ function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promi
 
 /* GALERI SLIDER + SWIPE & DRAG */
 let si=0,st;
-$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${s.cap||s.title}" draggable="false" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
+$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${(s.cap||s.title||'').replace(/<[^>]*>/g,' ')}" draggable="false" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
 $('#dots').innerHTML=SLIDES.map((_,n)=>`<button aria-label="Foto ${n+1}" class="dot w-2.5 h-2.5 rounded-full bg-white opacity-50"></button>`).join('');
 document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{goSlide(n);play()});
 function goSlide(n){
@@ -1008,7 +1005,7 @@ function goSlide(n){
   const cur=SLIDES[si];
   $('#slides').style.transform=`translateX(-${si*100}%)`;
   if(cur.title){
-    $('#hero-title').textContent=cur.title;
+    $('#hero-title').innerHTML=cur.title;
     $('#hero-sub').textContent=cur.sub||'';
     $('#hero-sub').classList.toggle('hidden',!cur.sub);
     $('#hero-cap').classList.remove('opacity-0');
@@ -1023,7 +1020,6 @@ function goSlide(n){
     d.classList.toggle('opacity-50',i!==si);
   });
 }
-  
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function play(){clearInterval(st);if(!reduceMotion)st=setInterval(()=>goSlide(si+1),5000)}
 $('#s-prev').onclick=()=>{goSlide(si-1);play()};
