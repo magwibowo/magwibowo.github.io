@@ -483,14 +483,15 @@ function buildMapMask(w, h, dpr, isDark) {
   const mCtx = c.getContext('2d');
   mCtx.scale(dpr, dpr);
 
-  const scaleW = w < 768 ? 1.15 : 1.0;
+  const scaleW = w < 768 ? 1.2 : 1.0;
 
+  // Warna dasar jalan dibuat sedikit kontras dari background agar jaringan peta tetap terbaca halus
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 0.95 * scaleW },
-    secondary: { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW },
-    primary:   { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 2.10 * scaleW },
-    water:     { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 2.50 * scaleW },
-    rail:      { stroke: isDark ? 'rgba(11, 17, 32, 1)' : 'rgba(255, 255, 255, 1)', width: 1.45 * scaleW, dash: [5, 4] }
+    minor:     { stroke: isDark ? 'rgba(30, 41, 59, 0.45)'  : 'rgba(203, 213, 225, 0.45)', width: 0.95 * scaleW },
+    secondary: { stroke: isDark ? 'rgba(51, 65, 85, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 1.45 * scaleW },
+    primary:   { stroke: isDark ? 'rgba(71, 85, 105, 0.65)' : 'rgba(100, 116, 139, 0.60)', width: 2.10 * scaleW },
+    water:     { stroke: isDark ? 'rgba(30, 41, 59, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 2.50 * scaleW },
+    rail:      { stroke: isDark ? 'rgba(51, 65, 85, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 1.45 * scaleW, dash: [5, 4] }
   };
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
@@ -514,7 +515,7 @@ function buildMapMask(w, h, dpr, isDark) {
   mapMaskCanvas = c;
   mapMaskSize = { w, h, dark: isDark };
 }
-
+  
 const baseGlowCanvas = document.createElement('canvas');
 const hoverGlowCanvas = document.createElement('canvas');
 
@@ -557,8 +558,8 @@ function renderAnimatedMalangMap(now = performance.now()) {
   bCtx.globalCompositeOperation = 'source-over';
 
   const maxBaseAlpha = isDark
-    ? (isMobile ? 0.30 : 0.42)
-    : (isMobile ? 0.16 : 0.25);
+    ? (isMobile ? 0.45 : 0.55)
+    : (isMobile ? 0.35 : 0.45);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -669,15 +670,24 @@ function buildFallbackMalangGrid() {
 }
 
 async function initGreaterMalangMap() {
+  // 1. Tampilkan pola awal & 48 node pink seketika (tanpa layar kosong saat loading)
+  malangRoads = buildFallbackMalangGrid();
+  requestAnimationFrame(renderAnimatedMalangMap);
+
+  // 2. Cek cache lokal
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
     try {
-      malangRoads = JSON.parse(cached);
-      requestAnimationFrame(renderAnimatedMalangMap);
-      return;
+      const parsedCache = JSON.parse(cached);
+      if (parsedCache.primary?.length || parsedCache.minor?.length) {
+        malangRoads = parsedCache;
+        mapMaskCanvas = null; // Paksa rebuild mask dengan data OSM asli
+        return;
+      }
     } catch (e) { localStorage.removeItem(CACHE_KEY); }
   }
 
+  // 3. Ambil data jalan asli Greater Malang dari Overpass API
   const query = `
     [out:json][timeout:25];
     (
@@ -719,15 +729,16 @@ async function initGreaterMalangMap() {
 
       if (parsed.primary.length || parsed.minor.length) {
         malangRoads = parsed;
+        mapMaskCanvas = null; // Rebuild mask memakai data jalan asli
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
-        requestAnimationFrame(renderAnimatedMalangMap);
         return;
       }
     } catch (err) {
       console.warn('Gagal memuat dari:', url, err);
     }
   }
-
+}
+ 
   malangRoads = buildFallbackMalangGrid();
   requestAnimationFrame(renderAnimatedMalangMap);
 }
