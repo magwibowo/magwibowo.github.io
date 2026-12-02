@@ -84,13 +84,11 @@ body {
   background-color: var(--bg-page);
   transition: background-color 0.3s ease;
 }
-
 #malang-canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-  
 .tg { background: linear-gradient(135deg, #14A7A0, #0D9488); }
 .pg { background: linear-gradient(135deg, #F76B8A, #E11D48); }
 section { scroll-margin-top: 6rem; }
@@ -103,7 +101,7 @@ section { scroll-margin-top: 6rem; }
 
 <!-- BACKGROUND GREATER MALANG STREETMAP NETWORK -->
 <div class="malang-map-bg" aria-hidden="true">
-  <canvas id="malang-canvas" class="w-full h-full block"></canvas>
+  <canvas id="malang-canvas"></canvas>
 </div>
 
 <div id="toast" class="fixed top-5 right-5 z-[60] -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold"></div>
@@ -567,66 +565,59 @@ renderIcons();
 if (location.hash.startsWith('#proyek-')) syncHash();
 </script>
 
-<!-- SCRIPT 2: PETA GREATER MALANG TERPISAH -->
+<!-- SCRIPT 2: PETA GREATER MALANG (AUTHENTIC OSM NETWORK) -->
+<!-- SCRIPT 2: PETA GREATER MALANG (FAST & RELIABLE OSM) -->
 <script>
 (function () {
-  // BBOX Desktop (Greater Malang luas) vs Mobile (fokus koridor padat Kota Malang agar tidak kosong di layar portrait)
-  const BBOX_DESKTOP = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
-  const BBOX_MOBILE  = { south: -8.005, west: 112.595, north: -7.935, east: 112.668 };
-  const CACHE_KEY = 'greater_malang_osm_v3';
-
+  const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
+  const CACHE_KEY = 'greater_malang_osm_fast_v1';
   let malangRoads = null;
-  let mapMaskCanvas = null;
-  let mapMaskSize = { w: 0, h: 0, dark: null };
   let mousePos = { x: -9999, y: -9999, active: false };
   let hoverIntensity = 0;
 
   const MALANG_NODES = [
-    { lat: -7.9771, lon: 112.6340, r: 2.0 }, { lat: -7.9826, lon: 112.6308, r: 2.0 },
-    { lat: -7.9778, lon: 112.6372, r: 1.5 }, { lat: -7.9765, lon: 112.6312, r: 1.5 },
-    { lat: -7.9666, lon: 112.6256, r: 1.5 }, { lat: -7.9722, lon: 112.6238, r: 1.5 },
-    { lat: -7.9698, lon: 112.6328, r: 1.5 }, { lat: -7.9845, lon: 112.6345, r: 1.5 },
-    { lat: -7.9882, lon: 112.6318, r: 1.5 }, { lat: -7.9648, lon: 112.6335, r: 1.5 },
-    { lat: -7.9745, lon: 112.6282, r: 1.5 }, { lat: -7.9735, lon: 112.6625, r: 2.0 },
-    { lat: -7.9685, lon: 112.6585, r: 1.5 }, { lat: -7.9775, lon: 112.6565, r: 1.5 },
-    { lat: -7.9795, lon: 112.6655, r: 1.5 }, { lat: -7.9815, lon: 112.6685, r: 1.5 },
-    { lat: -7.9785, lon: 112.6765, r: 1.5 }, { lat: -7.9865, lon: 112.6615, r: 1.5 },
-    { lat: -7.9625, lon: 112.6635, r: 1.5 }, { lat: -7.9895, lon: 112.6155, r: 2.0 },
-    { lat: -7.9835, lon: 112.6242, r: 1.5 }, { lat: -7.9945, lon: 112.6125, r: 1.5 },
-    { lat: -7.9985, lon: 112.6185, r: 1.5 }, { lat: -8.0045, lon: 112.6255, r: 1.5 },
-    { lat: -7.9875, lon: 112.6055, r: 1.5 }, { lat: -7.9925, lon: 112.6245, r: 1.5 },
-    { lat: -7.9720, lon: 112.6065, r: 2.0 }, { lat: -7.9625, lon: 112.6085, r: 1.5 },
-    { lat: -7.9675, lon: 112.5985, r: 1.5 }, { lat: -7.9595, lon: 112.5955, r: 1.5 },
-    { lat: -7.9545, lon: 112.5895, r: 1.5 }, { lat: -7.9515, lon: 112.5985, r: 1.5 },
-    { lat: -7.9665, lon: 112.5865, r: 1.5 }, { lat: -7.9792, lon: 112.6168, r: 1.5 },
-    { lat: -7.9635, lon: 112.6945, r: 1.5 }, { lat: -7.9725, lon: 112.7125, r: 1.5 },
-    { lat: -7.9815, lon: 112.7285, r: 1.5 }, { lat: -7.9925, lon: 112.7425, r: 1.5 },
-    { lat: -8.0045, lon: 112.7565, r: 2.0 }, { lat: -8.0085, lon: 112.7515, r: 1.5 },
-    { lat: -7.9965, lon: 112.7585, r: 1.5 }, { lat: -7.9465, lon: 112.6156, r: 2.0 },
-    { lat: -7.9525, lon: 112.6138, r: 1.5 }, { lat: -7.9602, lon: 112.6175, r: 1.5 },
-    { lat: -7.9425, lon: 112.6415, r: 1.5 }, { lat: -7.9555, lon: 112.6465, r: 1.5 },
-    { lat: -7.9885, lon: 112.6415, r: 1.5 }, { lat: -7.9985, lon: 112.6365, r: 1.5 }
+    { lat: -7.9771, lon: 112.6340, r: 2.2 }, { lat: -7.9826, lon: 112.6308, r: 2.2 },
+    { lat: -7.9778, lon: 112.6372, r: 1.6 }, { lat: -7.9765, lon: 112.6312, r: 1.6 },
+    { lat: -7.9666, lon: 112.6256, r: 1.6 }, { lat: -7.9722, lon: 112.6238, r: 1.6 },
+    { lat: -7.9698, lon: 112.6328, r: 1.6 }, { lat: -7.9845, lon: 112.6345, r: 1.6 },
+    { lat: -7.9882, lon: 112.6318, r: 1.6 }, { lat: -7.9648, lon: 112.6335, r: 1.6 },
+    { lat: -7.9745, lon: 112.6282, r: 1.6 }, { lat: -7.9735, lon: 112.6625, r: 2.2 },
+    { lat: -7.9685, lon: 112.6585, r: 1.6 }, { lat: -7.9775, lon: 112.6565, r: 1.6 },
+    { lat: -7.9795, lon: 112.6655, r: 1.6 }, { lat: -7.9815, lon: 112.6685, r: 1.6 },
+    { lat: -7.9785, lon: 112.6765, r: 1.6 }, { lat: -7.9865, lon: 112.6615, r: 1.6 },
+    { lat: -7.9625, lon: 112.6635, r: 1.6 }, { lat: -7.9895, lon: 112.6155, r: 2.2 },
+    { lat: -7.9835, lon: 112.6242, r: 1.6 }, { lat: -7.9945, lon: 112.6125, r: 1.6 },
+    { lat: -7.9985, lon: 112.6185, r: 1.6 }, { lat: -8.0045, lon: 112.6255, r: 1.6 },
+    { lat: -7.9875, lon: 112.6055, r: 1.6 }, { lat: -7.9925, lon: 112.6245, r: 1.6 },
+    { lat: -7.9720, lon: 112.6065, r: 2.2 }, { lat: -7.9625, lon: 112.6085, r: 1.6 },
+    { lat: -7.9675, lon: 112.5985, r: 1.6 }, { lat: -7.9595, lon: 112.5955, r: 1.6 },
+    { lat: -7.9545, lon: 112.5895, r: 1.6 }, { lat: -7.9515, lon: 112.5985, r: 1.6 },
+    { lat: -7.9665, lon: 112.5865, r: 1.6 }, { lat: -7.9792, lon: 112.6168, r: 1.6 },
+    { lat: -7.9635, lon: 112.6945, r: 1.6 }, { lat: -7.9725, lon: 112.7125, r: 1.6 },
+    { lat: -7.9815, lon: 112.7285, r: 1.6 }, { lat: -7.9925, lon: 112.7425, r: 1.6 },
+    { lat: -8.0045, lon: 112.7565, r: 2.2 }, { lat: -8.0085, lon: 112.7515, r: 1.6 },
+    { lat: -7.9965, lon: 112.7585, r: 1.6 }, { lat: -7.9465, lon: 112.6156, r: 2.2 },
+    { lat: -7.9525, lon: 112.6138, r: 1.6 }, { lat: -7.9602, lon: 112.6175, r: 1.6 },
+    { lat: -7.9425, lon: 112.6415, r: 1.6 }, { lat: -7.9555, lon: 112.6465, r: 1.6 },
+    { lat: -7.9885, lon: 112.6415, r: 1.6 }, { lat: -7.9985, lon: 112.6365, r: 1.6 }
   ];
 
-  const ELEMENT_PALETTE = {
-    light: [[15, 118, 110], [17, 94, 89], [14, 116, 144], [4, 120, 87], [3, 105, 161]],
-    dark:  [[17, 94, 89], [19, 78, 74], [21, 94, 117], [6, 95, 70], [7, 89, 133]]
-  };
-
-  const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
-    x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.8,
-    tx: 0.1 + Math.random() * 0.8, ty: 0.1 + Math.random() * 0.8,
-    rRatio: 0.15 + (i % 4) * 0.02, phase: i * 0.9,
-    speed: 0.0014 + (i % 3) * 0.0003, colorIdx: i % 5
+  const AMBIENT_BLOBS = Array.from({ length: 8 }, (_, i) => ({
+    x: 0.12 + Math.random() * 0.76,
+    y: 0.12 + Math.random() * 0.76,
+    tx: 0.12 + Math.random() * 0.76,
+    ty: 0.12 + Math.random() * 0.76,
+    rRatio: 0.22 + (i % 3) * 0.05,
+    phase: i * 0.85,
+    speed: 0.0012 + (i % 3) * 0.0003
   }));
 
   setInterval(() => {
-    AMBIENT_BLOBS.forEach(blob => {
-      blob.tx = 0.08 + Math.random() * 0.84;
-      blob.ty = 0.08 + Math.random() * 0.84;
-      blob.colorIdx = Math.floor(Math.random() * 5);
+    AMBIENT_BLOBS.forEach(b => {
+      b.tx = 0.1 + Math.random() * 0.8;
+      b.ty = 0.1 + Math.random() * 0.8;
     });
-  }, 3500);
+  }, 4000);
 
   function latToMercatorY(lat) {
     const rad = (lat * Math.PI) / 180;
@@ -634,258 +625,184 @@ if (location.hash.startsWith('#proyek-')) syncHash();
   }
 
   function projectCoord(lat, lon, width, height) {
-    const activeBox = width < 768 ? BBOX_MOBILE : BBOX_DESKTOP;
-    const xMin = (activeBox.west * Math.PI) / 180;
-    const xMax = (activeBox.east * Math.PI) / 180;
-    const yMin = latToMercatorY(activeBox.south);
-    const yMax = latToMercatorY(activeBox.north);
+    const xMin = (BBOX.west * Math.PI) / 180;
+    const xMax = (BBOX.east * Math.PI) / 180;
+    const yMin = latToMercatorY(BBOX.south);
+    const yMax = latToMercatorY(BBOX.north);
     const mapW = xMax - xMin, mapH = yMax - yMin;
-    const scale = Math.max(width / mapW, height / mapH);
-    const offsetX = (width - mapW * scale) / 2;
-    const offsetY = (height - mapH * scale) / 2;
+
+    const scale = width < 768
+      ? Math.max(width / (mapW * 0.58), height / mapH)
+      : Math.max(width / mapW, height / mapH);
+
+    const centerX = ((112.634 * Math.PI) / 180 - xMin) * scale;
+    const centerY = (yMax - latToMercatorY(-7.977)) * scale;
     return [
-      ((lon * Math.PI) / 180 - xMin) * scale + offsetX,
-      (yMax - latToMercatorY(lat)) * scale + offsetY
+      ((lon * Math.PI) / 180 - xMin) * scale + (width / 2 - centerX),
+      (yMax - latToMercatorY(lat)) * scale + (height / 2 - centerY)
     ];
   }
 
-  function buildMapMask(w, h, dpr, isDark) {
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    const mCtx = c.getContext('2d');
-    mCtx.scale(dpr, dpr);
-
-    const scaleW = w < 768 ? 1.35 : 1.0;
-
-    // Warna dasar hampir sama dengan background (#FFFFFF / #0B1120) agar kontras tinggi dengan teks
-    const baseStyles = {
-      minor:     { stroke: isDark ? 'rgba(17, 25, 45, 0.95)' : 'rgba(241, 245, 249, 0.95)', width: 1.00 * scaleW },
-      secondary: { stroke: isDark ? 'rgba(23, 34, 58, 0.95)' : 'rgba(226, 232, 240, 0.95)', width: 1.55 * scaleW },
-      primary:   { stroke: isDark ? 'rgba(30, 44, 72, 0.92)' : 'rgba(203, 213, 225, 0.90)', width: 2.25 * scaleW },
-      water:     { stroke: isDark ? 'rgba(21, 32, 55, 0.90)' : 'rgba(226, 232, 240, 0.90)', width: 2.60 * scaleW },
-      rail:      { stroke: isDark ? 'rgba(25, 37, 62, 0.92)' : 'rgba(215, 223, 233, 0.92)', width: 1.50 * scaleW, dash: [5, 4] }
+  function drawRoadLayers(ctx, w, h, isDark) {
+    // Warna halus menyatu dengan background (#FFFFFF & #0B1120) namun tetap jelas polanya
+    const styles = {
+      tertiary:  { stroke: isDark ? 'rgba(30, 41, 59, 0.75)' : 'rgba(226, 232, 240, 0.85)', width: 1.05 },
+      secondary: { stroke: isDark ? 'rgba(38, 52, 74, 0.82)' : 'rgba(203, 213, 225, 0.85)', width: 1.45 },
+      primary:   { stroke: isDark ? 'rgba(48, 66, 94, 0.88)' : 'rgba(186, 198, 214, 0.85)', width: 2.00 },
+      water:     { stroke: isDark ? 'rgba(20, 62, 74, 0.65)' : 'rgba(186, 230, 253, 0.75)', width: 2.20 },
+      rail:      { stroke: isDark ? 'rgba(45, 60, 85, 0.75)' : 'rgba(203, 213, 225, 0.80)', width: 1.30, dash: [5, 4] }
     };
 
-    ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
-      const st = baseStyles[layer];
-      mCtx.beginPath();
-      mCtx.strokeStyle = st.stroke;
-      mCtx.lineWidth = st.width;
-      mCtx.setLineDash(st.dash || []);
+    ['tertiary', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
+      const st = styles[layer];
+      ctx.beginPath();
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = st.width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(st.dash || []);
       (malangRoads[layer] || []).forEach(coords => {
         for (let i = 0; i < coords.length; i++) {
           const [x, y] = projectCoord(coords[i][0], coords[i][1], w, h);
-          if (i === 0) mCtx.moveTo(x, y);
-          else mCtx.lineTo(x, y);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
       });
-      mCtx.stroke();
+      ctx.stroke();
     });
-    mCtx.setLineDash([]);
-    mapMaskCanvas = c;
-    mapMaskSize = { w, h, dark: isDark };
+    ctx.setLineDash([]);
   }
-  const baseGlowCanvas = document.createElement('canvas');
-  const hoverGlowCanvas = document.createElement('canvas');
 
   function renderAnimatedMalangMap(now) {
     now = now || performance.now();
-    try {
-      const canvas = document.getElementById('malang-canvas');
-      if (!canvas || !malangRoads) {
-        requestAnimationFrame(renderAnimatedMalangMap);
-        return;
-      }
+    const canvas = document.getElementById('malang-canvas');
+    if (!canvas) return;
 
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(Math.round(rect.width), window.innerWidth);
-      const h = Math.max(Math.round(rect.height), window.innerHeight);
-      const isMobile = w < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const isDark = document.documentElement.classList.contains('dark');
-      const targetW = Math.round(w * dpr);
-      const targetH = Math.round(h * dpr);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
 
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-        baseGlowCanvas.width = targetW;
-        baseGlowCanvas.height = targetH;
-        hoverGlowCanvas.width = targetW;
-        hoverGlowCanvas.height = targetH;
-      }
-
-      if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
-        buildMapMask(w, h, dpr, isDark);
-      }
-
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
-
-      const bgRGB = isDark ? [11, 17, 32] : [255, 255, 255];
-      const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
-
-      const bCtx = baseGlowCanvas.getContext('2d');
-      bCtx.save();
-      bCtx.scale(dpr, dpr);
-      bCtx.globalCompositeOperation = 'source-over';
-      bCtx.clearRect(0, 0, w, h);
-
-      const maxBaseAlpha = isDark ? (isMobile ? 0.55 : 0.50) : (isMobile ? 0.42 : 0.38);
-
-      AMBIENT_BLOBS.forEach(blob => {
-        blob.x += (blob.tx - blob.x) * 0.015;
-        blob.y += (blob.ty - blob.y) * 0.015;
-        const wave = (Math.sin(now * blob.speed + blob.phase) + 1) / 2;
-        const targetRGB = palette[blob.colorIdx % palette.length];
-        const r = Math.round(bgRGB[0] + (targetRGB[0] - bgRGB[0]) * wave);
-        const g = Math.round(bgRGB[1] + (targetRGB[1] - bgRGB[1]) * wave);
-        const b = Math.round(bgRGB[2] + (targetRGB[2] - bgRGB[2]) * wave);
-        const cx = blob.x * w, cy = blob.y * h;
-        const radius = isMobile ? Math.max(w, h) * 0.28 : Math.max(w, h) * blob.rRatio;
-        const alpha = wave * maxBaseAlpha;
-
-        const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
-        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.6).toFixed(3)})`);
-        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        bCtx.fillStyle = grad;
-        bCtx.fillRect(0, 0, w, h);
-      });
-
-      bCtx.globalCompositeOperation = 'destination-in';
-      bCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
-      bCtx.restore();
-      ctx.drawImage(baseGlowCanvas, 0, 0, w, h);
-
-      const targetHover = mousePos.active ? 1 : 0;
-      hoverIntensity += (targetHover - hoverIntensity) * 0.08;
-
-      if (hoverIntensity > 0.005 && mousePos.x > 0) {
-        const hCtx = hoverGlowCanvas.getContext('2d');
-        hCtx.save();
-        hCtx.scale(dpr, dpr);
-        hCtx.globalCompositeOperation = 'source-over';
-        hCtx.clearRect(0, 0, w, h);
-
-        const magentaRGB = isDark ? [190, 24, 93] : [244, 114, 182];
-        const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
-        const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
-        const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
-        const hoverRadius = isMobile ? Math.min(w, h) * 0.34 : Math.max(w, h) * 0.14;
-        const hAlpha = hoverIntensity * (isDark ? 0.68 : 0.45);
-
-        const hGrad = hCtx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hoverRadius);
-        hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
-        hGrad.addColorStop(0.55, `rgba(${hr}, ${hg}, ${hb}, ${(hAlpha * 0.6).toFixed(3)})`);
-        hGrad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, 0)`);
-        hCtx.fillStyle = hGrad;
-        hCtx.fillRect(0, 0, w, h);
-
-        hCtx.globalCompositeOperation = 'destination-in';
-        hCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
-        hCtx.restore();
-        ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
-      }
-
-      MALANG_NODES.forEach((node, idx) => {
-        const [x, y] = projectCoord(node.lat, node.lon, w, h);
-        if (x < -20 || x > w + 20 || y < -20 || y > h + 20) return;
-        const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
-        const pulse = (Math.sin(now * blinkSpeed + idx * 1.37) + 1) / 2;
-        const easePulse = pulse * pulse * (3 - 2 * pulse);
-        const activeColor = isDark ? '#EC4899' : '#F472B6';
-        const haloHex = Math.round(5 + easePulse * 35).toString(16).padStart(2, '0');
-        const coreHex = Math.round(24 + easePulse * 176).toString(16).padStart(2, '0');
-
-        ctx.beginPath();
-        ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
-        ctx.fillStyle = activeColor + haloHex;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
-        ctx.fillStyle = activeColor + coreHex;
-        ctx.fill();
-      });
-
-      ctx.restore();
-    } catch (e) {}
-    requestAnimationFrame(renderAnimatedMalangMap);
-  }
-
-  // Fallback jaringan jalan organik Greater Malang (menghubungkan titik-titik node utama jika API lambat/offline)
-  function buildFallbackMalangNetwork() {
-    const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
-    // Koridor arteri utama Malang (Utara-Selatan & Barat-Timur)
-    parsed.primary.push(
-      [[-7.920, 112.652], [-7.946, 112.642], [-7.965, 112.634], [-7.977, 112.634], [-7.983, 112.631], [-7.998, 112.628], [-8.030, 112.624]],
-      [[-7.952, 112.589], [-7.960, 112.608], [-7.966, 112.625], [-7.973, 112.645], [-7.974, 112.663], [-7.982, 112.685], [-8.004, 112.756]],
-      [[-7.946, 112.615], [-7.960, 112.617], [-7.972, 112.623], [-7.983, 112.624], [-7.992, 112.615]]
-    );
-    // Sungai Brantas & jalur rel
-    parsed.water.push([[-7.925, 112.610], [-7.950, 112.622], [-7.975, 112.637], [-7.995, 112.636], [-8.035, 112.632]]);
-    parsed.rail.push([[-7.925, 112.645], [-7.955, 112.641], [-7.977, 112.637], [-8.002, 112.633], [-8.035, 112.629]]);
-
-    // Hubungkan titik-titik MALANG_NODES terdekat membentuk jaringan jalan lokal & kolektor
-    for (let i = 0; i < MALANG_NODES.length; i++) {
-      for (let j = i + 1; j < MALANG_NODES.length; j++) {
-        const a = MALANG_NODES[i], b = MALANG_NODES[j];
-        const dist = Math.hypot(a.lat - b.lat, a.lon - b.lon);
-        if (dist < 0.016) {
-          const midLat = (a.lat + b.lat) / 2 + ((i % 2 === 0 ? 1 : -1) * 0.0012);
-          const midLon = (a.lon + b.lon) / 2 + ((j % 2 === 0 ? -1 : 1) * 0.0012);
-          const target = dist < 0.009 ? parsed.minor : parsed.secondary;
-          target.push([[a.lat, a.lon], [midLat, midLon], [b.lat, b.lon]]);
-        }
-      }
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
-    return parsed;
+
+    const ctx = canvas.getContext('2d');
+    const isDark = document.documentElement.classList.contains('dark');
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Ambient soft teal/cyan aura di belakang jaringan jalan
+    AMBIENT_BLOBS.forEach(b => {
+      b.x += (b.tx - b.x) * 0.012;
+      b.y += (b.ty - b.y) * 0.012;
+      const wave = (Math.sin(now * b.speed + b.phase) + 1) / 2;
+      const cx = b.x * w;
+      const cy = b.y * h;
+      const rad = Math.max(w, h) * b.rRatio;
+      const alpha = wave * (isDark ? 0.14 : 0.11);
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      grad.addColorStop(0, isDark ? `rgba(20, 184, 166, ${alpha.toFixed(3)})` : `rgba(20, 167, 160, ${alpha.toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(20, 167, 160, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    });
+
+    // 2. Hover / Touch pink glow
+    const targetHover = mousePos.active ? 1 : 0;
+    hoverIntensity += (targetHover - hoverIntensity) * 0.08;
+    if (hoverIntensity > 0.005 && mousePos.x > 0) {
+      const hRad = w < 768 ? Math.min(w, h) * 0.35 : Math.max(w, h) * 0.18;
+      const hAlpha = hoverIntensity * (isDark ? 0.22 : 0.16);
+      const hGrad = ctx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hRad);
+      hGrad.addColorStop(0, isDark ? `rgba(236, 72, 153, ${hAlpha.toFixed(3)})` : `rgba(244, 114, 182, ${hAlpha.toFixed(3)})`);
+      hGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+      ctx.fillStyle = hGrad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // 3. Gambar jaringan jalan asli Greater Malang
+    if (malangRoads) {
+      drawRoadLayers(ctx, w, h, isDark);
+    }
+
+    // 4. Titik simpul lokasi Malang berkedip halus
+    MALANG_NODES.forEach((node, idx) => {
+      const [x, y] = projectCoord(node.lat, node.lon, w, h);
+      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) return;
+      const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
+      const pulse = (Math.sin(now * blinkSpeed + idx * 1.37) + 1) / 2;
+      const easePulse = pulse * pulse * (3 - 2 * pulse);
+      const activeColor = isDark ? '#EC4899' : '#F472B6';
+      const haloHex = Math.round(8 + easePulse * 36).toString(16).padStart(2, '0');
+      const coreHex = Math.round(30 + easePulse * 170).toString(16).padStart(2, '0');
+
+      ctx.beginPath();
+      ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
+      ctx.fillStyle = activeColor + haloHex;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
+      ctx.fillStyle = activeColor + coreHex;
+      ctx.fill();
+    });
+
+    ctx.restore();
+    requestAnimationFrame(renderAnimatedMalangMap);
   }
 
   async function initGreaterMalangMap() {
-    malangRoads = buildFallbackMalangNetwork();
     requestAnimationFrame(renderAnimatedMalangMap);
 
+    // 1. Cek cache ringan (< 300 KB)
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         const parsedCache = JSON.parse(cached);
-        if (parsedCache && ((parsedCache.primary && parsedCache.primary.length) || (parsedCache.minor && parsedCache.minor.length))) {
+        if (parsedCache && (parsedCache.primary.length || parsedCache.secondary.length)) {
           malangRoads = parsedCache;
-          mapMaskCanvas = null;
           return;
         }
       }
     } catch (e) {}
 
-    const B = BBOX_DESKTOP;
-    const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](${B.south},${B.west},${B.north},${B.east});way["railway"="rail"](${B.south},${B.west},${B.north},${B.east});way["waterway"~"river|stream"](${B.south},${B.west},${B.north},${B.east}););out geom;`;
-    const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+    // 2. Query ringan khusus arteri, kolektor, rel, dan sungai Greater Malang (cepat & bebas timeout)
+    const query = `[out:json][timeout:15];(way["highway"~"motorway|trunk|primary|secondary|tertiary"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"="river"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
+    const endpoints = [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    ];
 
     for (const url of endpoints) {
       try {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
         if (!res.ok) continue;
         const data = await res.json();
-        const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+        const parsed = { primary: [], secondary: [], tertiary: [], rail: [], water: [] };
         (data.elements || []).forEach(el => {
           if (!el.geometry || el.geometry.length < 2) return;
-          const pts = el.geometry.filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0).map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
+          const pts = el.geometry
+            .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
+            .map(g => [+g.lat.toFixed(4), +g.lon.toFixed(4)]);
           const t = el.tags || {};
           if (t.waterway) parsed.water.push(pts);
           else if (t.railway) parsed.rail.push(pts);
           else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
-          else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
-          else parsed.minor.push(pts);
+          else if (t.highway === 'secondary') parsed.secondary.push(pts);
+          else parsed.tertiary.push(pts);
         });
-        if (parsed.primary.length || parsed.minor.length) {
+        if (parsed.primary.length || parsed.secondary.length) {
           malangRoads = parsed;
-          mapMaskCanvas = null;
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
           return;
         }
@@ -893,7 +810,6 @@ if (location.hash.startsWith('#proyek-')) syncHash();
     }
   }
 
-  window.addEventListener('resize', () => { mapMaskCanvas = null; });
   window.addEventListener('mousemove', e => {
     const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
     mousePos.x = e.clientX; mousePos.y = e.clientY; mousePos.active = !overContent;
