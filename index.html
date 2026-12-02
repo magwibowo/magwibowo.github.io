@@ -90,11 +90,6 @@ body {
   transition: background-color 0.3s ease;
 }
 
-#malang-canvas {
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 35%, rgba(0,0,0,1) 100%);
-  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 35%, rgba(0,0,0,1) 100%);
-}
-
 .tg{background:linear-gradient(135deg,#14A7A0,#0D9488)}
 .pg{background:linear-gradient(135deg,#F76B8A,#E11D48)}
 section{scroll-margin-top:6rem}
@@ -116,7 +111,7 @@ section{scroll-margin-top:6rem}
 <header class="sticky top-0 z-40 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
     <a href="#hero" class="flex items-center gap-3 group">
-      <img src="assets/nav-logo.svg" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
+      <img src="assets/nav-logo.png" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
       <div><span class="font-extrabold text-sm block leading-tight text-slate-900 dark:text-white">M. Agung Wibowo, A.Md.T., S.Tr.Kom.</span></div>
     </a>
 
@@ -349,15 +344,7 @@ $('#theme-toggle').onclick=()=>{
 };
 
 /* =====================================================================
-   RENDERER PETA GREATER MALANG (MULTI-LAYER SMOOTH RADIAL GRADIENT)
-   - Layer 1 (Dasar): Posisi radial gradient mengalir mulus (smooth lerp, tidak melompat)
-     ke koordinat acak baru, bertransisi dari warna background -> warna elemen (Teal/Cyan/Emerald).
-   - Layer 2 (Hover Top Layer): Muncul di atas Layer 1 saat hover, bertransisi mulus
-     dari warna background -> Magenta, di-clipping di dalam jaringan peta.
-   - Mendukung penuh Light Mode & Dark Mode.
-   ===================================================================== */
-/* =====================================================================
-   RENDERER PETA GREATER MALANG (MERCATOR + CLIPPING MASK + HOVER MAGENTA)
+   RENDERER PETA GREATER MALANG (DESKTOP + MOBILE + TOUCH + FALLBACK)
    ===================================================================== */
 const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.705 };
 const CACHE_KEY = 'greater_malang_osm_v1';
@@ -367,25 +354,74 @@ let mapMaskSize = { w: 0, h: 0, dark: null };
 let mousePos = { x: -9999, y: -9999, active: false };
 let hoverIntensity = 0;
 
-// Koordinat landmark penting di Greater Malang
 const MALANG_NODES = [
-  { lat: -7.9771, lon: 112.6340, color: '#0F766E', r: 4.5 }, // Bundaran Tugu Malang
-  { lat: -7.9465, lon: 112.6156, color: '#0F766E', r: 4 },   // Polinema / Soekarno-Hatta
-  { lat: -7.9666, lon: 112.6256, color: '#9D174D', r: 3.5 }, // Simpang Balapan / Ijen
-  { lat: -7.9826, lon: 112.6308, color: '#0F766E', r: 3.5 }, // Alun-Alun Merdeka
-  { lat: -7.9355, lon: 112.6585, color: '#9D174D', r: 3.5 }, // Exit Tol Singosari / Pakis
-  { lat: -7.9735, lon: 112.6625, color: '#0F766E', r: 3.5 }, // Sawojajar / Madyopuro
-  { lat: -8.0150, lon: 112.6285, color: '#9D174D', r: 3.5 }  // Simpang Gadang
-];
+  // Kecamatan Klojen (Pusat Kota)
+  { lat: -7.9771, lon: 112.6340, color: '#0F766E', r: 2.0 }, // Bundaran Tugu Malang
+  { lat: -7.9826, lon: 112.6308, color: '#0F766E', r: 2.0 }, // Alun-Alun Merdeka Malang
+  { lat: -7.9778, lon: 112.6372, color: '#9D174D', r: 1.5 }, // Stasiun Malang Kota Baru
+  { lat: -7.9765, lon: 112.6312, color: '#0F766E', r: 1.5 }, // Kayutangan Heritage
+  { lat: -7.9666, lon: 112.6256, color: '#9D174D', r: 1.5 }, // Simpang Balapan / Ijen
+  { lat: -7.9722, lon: 112.6238, color: '#0F766E', r: 1.5 }, // Jalan Besar Ijen
+  { lat: -7.9698, lon: 112.6328, color: '#0F766E', r: 1.5 }, // Rampal / Panglima Sudirman
+  { lat: -7.9845, lon: 112.6345, color: '#0F766E', r: 1.5 }, // Pasar Besar Malang
+  { lat: -7.9882, lon: 112.6318, color: '#9D174D', r: 1.5 }, // Comboran
+  { lat: -7.9648, lon: 112.6335, color: '#0F766E', r: 1.5 }, // Celaket
+  { lat: -7.9745, lon: 112.6282, color: '#9D174D', r: 1.5 }, // Stadion Gajayana
 
-// Palet warna gelap/kalem agar teks di atasnya tetap kontras terbaca
+  // Sawojajar & Madyopuro (Diperbanyak)
+  { lat: -7.9735, lon: 112.6625, color: '#0F766E', r: 2.0 }, // Danau Toba Sawojajar
+  { lat: -7.9685, lon: 112.6585, color: '#9D174D', r: 1.5 }, // Danau Ranau / Sawojajar Utara
+  { lat: -7.9775, lon: 112.6565, color: '#0F766E', r: 1.5 }, // Danau Bratan / Sawojajar Barat
+  { lat: -7.9795, lon: 112.6655, color: '#9D174D', r: 1.5 }, // Danau Kerinci / Sawojajar Tengah
+  { lat: -7.9815, lon: 112.6685, color: '#0F766E', r: 1.5 }, // Velodrome Madyopuro
+  { lat: -7.9785, lon: 112.6765, color: '#9D174D', r: 1.5 }, // Exit Tol Madyopuro
+  { lat: -7.9865, lon: 112.6615, color: '#0F766E', r: 1.5 }, // Kedungkandang / Ki Ageng Gribig
+  { lat: -7.9625, lon: 112.6635, color: '#9D174D', r: 1.5 }, // Sulfat Timur / Pandanwangi
+
+  // Sukun & Sekitarnya (Diperbanyak)
+  { lat: -7.9895, lon: 112.6155, color: '#0F766E', r: 2.0 }, // Simpang Empat Sukun / Klayatan
+  { lat: -7.9835, lon: 112.6242, color: '#9D174D', r: 1.5 }, // Kasin / Arif Margono
+  { lat: -7.9945, lon: 112.6125, color: '#0F766E', r: 1.5 }, // Bandulan / Raya Candi
+  { lat: -7.9985, lon: 112.6185, color: '#9D174D', r: 1.5 }, // Kebonsari / S. Supriadi
+  { lat: -8.0045, lon: 112.6255, color: '#0F766E', r: 1.5 }, // Gadang Utara / Satsui Tubun
+  { lat: -7.9875, lon: 112.6055, color: '#9D174D', r: 1.5 }, // Mulyorejo / Tebo
+  { lat: -7.9925, lon: 112.6245, color: '#0F766E', r: 1.5 }, // Tanjungrejo
+
+  // Dieng - Tidar & Malang Barat (Diperbanyak)
+  { lat: -7.9720, lon: 112.6065, color: '#9D174D', r: 2.0 }, // Cyber Mall / Raya Langsep
+  { lat: -7.9625, lon: 112.6085, color: '#0F766E', r: 1.5 }, // Galunggung / Dieng Atas
+  { lat: -7.9675, lon: 112.5985, color: '#9D174D', r: 1.5 }, // Lembah Dieng / Pisang Candi
+  { lat: -7.9595, lon: 112.5955, color: '#0F766E', r: 1.5 }, // Raya Tidar / Karangbesuki
+  { lat: -7.9545, lon: 112.5895, color: '#9D174D', r: 1.5 }, // Puncak Tidar / Villa Puncak Tidar
+  { lat: -7.9515, lon: 112.5985, color: '#0F766E', r: 1.5 }, // Universitas Ma Chung / Joyo Agung
+  { lat: -7.9665, lon: 112.5865, color: '#9D174D', r: 1.5 }, // Kalisongo / Dau Selatan
+  { lat: -7.9792, lon: 112.6168, color: '#0F766E', r: 1.5 }, // Terusan Dieng / Bareng
+
+  // Koridor Timur: Pakis - Tumpang (Diperbanyak)
+  { lat: -7.9635, lon: 112.6945, color: '#0F766E', r: 1.5 }, // Sekarpuro / Bandara Abd. Saleh
+  { lat: -7.9725, lon: 112.7125, color: '#9D174D', r: 1.5 }, // Asrikaton / Pakis
+  { lat: -7.9815, lon: 112.7285, color: '#0F766E', r: 1.5 }, // Kedungrejo / Jeru Tumpang
+  { lat: -7.9925, lon: 112.7425, color: '#9D174D', r: 1.5 }, // Malangsuko / Raya Tumpang
+  { lat: -8.0045, lon: 112.7565, color: '#0F766E', r: 2.0 }, // Alun-Alun / Pasar Tumpang
+  { lat: -8.0085, lon: 112.7515, color: '#9D174D', r: 1.5 }, // Candi Jago / Tumpang Selatan
+  { lat: -7.9965, lon: 112.7585, color: '#0F766E', r: 1.5 }, // Bokor / Tumpang Utara
+
+  // Koridor Kampus & Utara (Pelengkap)
+  { lat: -7.9465, lon: 112.6156, color: '#0F766E', r: 2.0 }, // Polinema / Soekarno-Hatta
+  { lat: -7.9525, lon: 112.6138, color: '#9D174D', r: 1.5 }, // Universitas Brawijaya (UB)
+  { lat: -7.9602, lon: 112.6175, color: '#0F766E', r: 1.5 }, // Universitas Negeri Malang (UM)
+  { lat: -7.9425, lon: 112.6415, color: '#9D174D', r: 1.5 }, // Blimbing / Ahmad Yani
+  { lat: -7.9555, lon: 112.6465, color: '#0F766E', r: 1.5 }, // Bunulrejo / Sulfat Barat
+  { lat: -7.9885, lon: 112.6415, color: '#9D174D', r: 1.5 }, // Jodipan / Muharto
+  { lat: -7.9985, lon: 112.6365, color: '#0F766E', r: 1.5 }  // Mergosono
+];
 const ELEMENT_PALETTE = {
   light: [
-    [94, 234, 212],  // Soft Mint Teal (#5EEAD4)
-    [45, 212, 191],  // Soft Teal (#2DD4BF)
-    [103, 232, 249], // Soft Cyan (#67E8F9)
-    [110, 231, 183], // Soft Emerald (#6EE7B7)
-    [125, 211, 252]  // Soft Sky (#7DD3FC)
+    [94, 234, 212],  // Soft Mint Teal
+    [45, 212, 191],  // Soft Teal
+    [103, 232, 249], // Soft Cyan
+    [110, 231, 183], // Soft Emerald
+    [125, 211, 252]  // Soft Sky
   ],
   dark: [
     [13, 148, 136],  // Muted Teal
@@ -396,7 +432,6 @@ const ELEMENT_PALETTE = {
   ]
 };
 
-// 10 spot gradient beradius kecil yang meluncur mulus secara acak
 const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
   x: 0.1 + Math.random() * 0.8,
   y: 0.1 + Math.random() * 0.8,
@@ -446,17 +481,15 @@ function buildMapMask(w, h, dpr, isDark) {
   const mCtx = c.getContext('2d');
   mCtx.scale(dpr, dpr);
 
-  const isMobile = w < 768;
-  const scaleW = isMobile ? 1.5 : 1.0;
+  const scaleW = w < 768 ? 1.5 : 1.0;
 
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 0.95 },
-    secondary: { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 1.45 },
-    primary:   { stroke: isDark ? 'rgba(11, 17, 32, 0.95)' : 'rgba(248, 250, 252, 0.95)', width: 2.1 },
-    water:     { stroke: isDark ? 'rgba(30, 41, 59, 0.95)'  : 'rgba(200, 200, 200, 0.95)', width: 2.5 },
-    rail:      { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 1.45, dash: [5, 4] }
+    minor:     { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(220, 220, 219, 1)', width: 0.95 * scaleW },
+    secondary: { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(220, 220, 219, 1)', width: 1.45 * scaleW },
+    primary:   { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(220, 220, 219, 1)', width: 2.10 * scaleW },
+    water:     { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(220, 220, 219, 1)', width: 2.50 * scaleW },
+    rail:      { stroke: isDark ? 'rgba(13, 19, 34, 0.95)' : 'rgba(220, 220, 219, 1)', width: 1.45 * scaleW, dash: [5, 4] }
   };
-
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
     const st = baseStyles[layer];
@@ -490,14 +523,14 @@ function renderAnimatedMalangMap(now = performance.now()) {
     return;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth;
   const h = window.innerHeight;
+  const dpr = w < 768 ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
   const isDark = document.documentElement.classList.contains('dark');
 
-  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
   }
 
   if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
@@ -509,20 +542,19 @@ function renderAnimatedMalangMap(now = performance.now()) {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  // 0. Gambar peta dasar
   ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
 
   const bgRGB = isDark ? [11, 17, 32] : [248, 250, 252];
   const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
 
-  // 1. Layer Animasi Dasar (spot kecil & kalem)
-  baseGlowCanvas.width = w * dpr;
-  baseGlowCanvas.height = h * dpr;
+  baseGlowCanvas.width = Math.round(w * dpr);
+  baseGlowCanvas.height = Math.round(h * dpr);
   const bCtx = baseGlowCanvas.getContext('2d');
   bCtx.scale(dpr, dpr);
   bCtx.globalCompositeOperation = 'source-over';
 
-  const maxBaseAlpha = isDark ? 0.55 : 0.50;
+  const maxBaseAlpha = isDark ? 0.30 : 0.34;
+  const isMobile = w < 768;
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -537,7 +569,7 @@ function renderAnimatedMalangMap(now = performance.now()) {
 
     const cx = blob.x * w;
     const cy = blob.y * h;
-    const radius = (w < 768 ? Math.max(w, h) * 0.22 : Math.max(w, h) * blob.rRatio);
+    const radius = isMobile ? Math.max(w, h) * 0.22 : Math.max(w, h) * blob.rRatio;
     const alpha = wave * maxBaseAlpha;
 
     const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
@@ -553,13 +585,12 @@ function renderAnimatedMalangMap(now = performance.now()) {
   bCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
   ctx.drawImage(baseGlowCanvas, 0, 0, w, h);
 
-  // 2. Layer Hover Magenta di atas Layer 1
   const targetHover = mousePos.active ? 1 : 0;
   hoverIntensity += (targetHover - hoverIntensity) * 0.08;
 
   if (hoverIntensity > 0.005 && mousePos.x > 0) {
-    hoverGlowCanvas.width = w * dpr;
-    hoverGlowCanvas.height = h * dpr;
+    hoverGlowCanvas.width = Math.round(w * dpr);
+    hoverGlowCanvas.height = Math.round(h * dpr);
     const hCtx = hoverGlowCanvas.getContext('2d');
     hCtx.scale(dpr, dpr);
 
@@ -568,8 +599,8 @@ function renderAnimatedMalangMap(now = performance.now()) {
     const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
     const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
 
-    const hoverRadius = Math.max(w, h) * 0.14;
-    const maxHoverAlpha = isDark ? 0.68 : 0.46;
+    const hoverRadius = isMobile ? Math.min(w, h) * 0.28 : Math.max(w, h) * 0.14;
+    const maxHoverAlpha = isDark ? 0.68 : 0.40;
     const hAlpha = hoverIntensity * maxHoverAlpha;
 
     const hGrad = hCtx.createRadialGradient(
@@ -588,21 +619,33 @@ function renderAnimatedMalangMap(now = performance.now()) {
     ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
   }
 
-  // 3. Titik Node Koordinat Greater Malang
-  MALANG_NODES.forEach(node => {
+  // 3. Titik Node Koordinat Greater Malang (Kelap-Kelip Organik)
+  // 3. Titik Node Koordinat Greater Malang (Kelap-Kelip Pink)
+  MALANG_NODES.forEach((node, idx) => {
     const [x, y] = projectCoord(node.lat, node.lon, w, h);
-    const activeColor = hoverIntensity > 0.45
-      ? (isDark ? '#BE185D' : '#9D174D')
-      : (isDark ? '#0D9488' : '#0F766E');
 
+    // Gelombang kelap-kelip individual
+    const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
+    const blinkPhase = idx * 1.37;
+    const pulse = (Math.sin(now * blinkSpeed + blinkPhase) + 1) / 2;
+    const easePulse = pulse * pulse * (3 - 2 * pulse);
+
+    // Warna Pink konsisten (Soft Pink di Light Mode, Vivid Pink di Dark Mode)
+    const activeColor = isDark ? '#EC4899' : '#F472B6';
+
+    const haloHex = Math.round(5 + easePulse * 35).toString(16).padStart(2, '0');
+    const coreHex = Math.round(24 + easePulse * 176).toString(16).padStart(2, '0');
+
+    // Lingkaran luar (halo)
     ctx.beginPath();
-    ctx.arc(x, y, node.r * 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = activeColor + '22';
+    ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
+    ctx.fillStyle = activeColor + haloHex;
     ctx.fill();
 
+    // Lingkaran inti
     ctx.beginPath();
-    ctx.arc(x, y, node.r * 0.85, 0, Math.PI * 2);
-    ctx.fillStyle = activeColor + 'AA';
+    ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
+    ctx.fillStyle = activeColor + coreHex;
     ctx.fill();
   });
 
@@ -682,14 +725,44 @@ async function initGreaterMalangMap() {
         return;
       }
     } catch (err) {
-      console.warn('Gagal dari endpoint:', url, err);
+      console.warn('Gagal memuat dari:', url, err);
     }
   }
 
-  // Fallback otomatis jika kedua server Overpass tidak dapat diakses dari jaringan mobile
   malangRoads = buildFallbackMalangGrid();
   requestAnimationFrame(renderAnimatedMalangMap);
 }
+
+window.addEventListener('mousemove', e => {
+  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
+  mousePos.x = e.clientX;
+  mousePos.y = e.clientY;
+  mousePos.active = !overContent;
+});
+
+window.addEventListener('mouseleave', () => {
+  mousePos.active = false;
+});
+
+window.addEventListener('touchstart', e => {
+  const touch = e.touches[0];
+  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
+  mousePos.x = touch.clientX;
+  mousePos.y = touch.clientY;
+  mousePos.active = !overContent;
+}, { passive: true });
+
+window.addEventListener('touchmove', e => {
+  const touch = e.touches[0];
+  mousePos.x = touch.clientX;
+  mousePos.y = touch.clientY;
+}, { passive: true });
+
+window.addEventListener('touchend', () => {
+  mousePos.active = false;
+});
+
+initGreaterMalangMap();
 
 /* =====================================================================
    DATA PORTOFOLIO & LOGIKA KOMPONEN UI
@@ -841,7 +914,6 @@ const chip=(t,cls='bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate
 const tone=n=>n%2?['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800']:['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
 const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
 
-/* Render Navigasi Bersih Tanpa Background pada Item */
 $('#nav').innerHTML = NAV.map(([id, l]) =>
   `<a href="#${id}" class="px-4 py-2 text-slate-800/80 dark:text-slate-200/80 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">${l}</a>`
 ).join('');
