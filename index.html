@@ -553,7 +553,7 @@ function renderAnimatedMalangMap(now = performance.now()) {
   bCtx.scale(dpr, dpr);
   bCtx.globalCompositeOperation = 'source-over';
 
-  const maxBaseAlpha = isDark ? 0.30 : 0.34;
+  const maxBaseAlpha = isDark ? 0.30 : 0.25;
   const isMobile = w < 768;
 
   AMBIENT_BLOBS.forEach(blob => {
