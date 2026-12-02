@@ -658,14 +658,21 @@ async function initGreaterMalangMap() {
   }
 }
 
-window.addEventListener('mousemove', e => {
+window.addEventListener('touchstart', e => {
+  const touch = e.touches[0];
   const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
-  mousePos.x = e.clientX;
-  mousePos.y = e.clientY;
+  mousePos.x = touch.clientX;
+  mousePos.y = touch.clientY;
   mousePos.active = !overContent;
-});
+}, { passive: true });
 
-window.addEventListener('mouseleave', () => {
+window.addEventListener('touchmove', e => {
+  const touch = e.touches[0];
+  mousePos.x = touch.clientX;
+  mousePos.y = touch.clientY;
+}, { passive: true });
+
+window.addEventListener('touchend', () => {
   mousePos.active = false;
 });
 
