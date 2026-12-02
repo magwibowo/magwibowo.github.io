@@ -12,24 +12,23 @@
 <link rel="icon" type="image/png" href="assets/logo.png">
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>
-tailwind.config={
-  darkMode:'class',
-  theme:{
-    extend:{
-      colors:{
-        teal:{50:'#f0fdfa',100:'#ccfbf1',500:'#14A7A0',600:'#0d9488',700:'#0f766e'},
-        pink:{50:'#fdf2f8',100:'#fce7f3',500:'#F76B8A',600:'#db2777'}
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        teal: {50:'#f0fdfa',100:'#ccfbf1',500:'#14A7A0',600:'#0d9488',700:'#0f766e'},
+        pink: {50:'#fdf2f8',100:'#fce7f3',500:'#F76B8A',600:'#db2777'}
       },
-      fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}
+      fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
     }
   }
-}
-</script>
-<script>
-// Mencegah kedipan putih saat halaman dimuat dalam dark mode
-if(localStorage.theme==='dark'||(!('theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: dark)').matches)){
-  document.documentElement.classList.add('dark');
-}
+};
+try {
+  if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  }
+} catch (e) {}
 </script>
 
 <style>
@@ -39,21 +38,18 @@ if(localStorage.theme==='dark'||(!('theme' in localStorage)&&window.matchMedia('
   --card-bg: rgba(255, 255, 255, 0.94);
   --card-border: #E2E8F0;
 }
-
 html.dark {
   --bg-page: #0B1120;
   --text-main: #F1F5F9;
-  --card-bg: rgba(15, 23, 42, 0.85);
+  --card-bg: rgba(15, 23, 42, 0.86);
   --card-border: #1E293B;
 }
-
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background-color: var(--bg-page);
   color: var(--text-main);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
-
 .clean-card {
   background: var(--card-bg);
   backdrop-filter: blur(10px);
@@ -62,16 +58,12 @@ body {
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
-
-/* Bingkai Foto Profil dengan Zoom Bounce Halus */
 .profile-luma-box {
   transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 .profile-luma-box:hover {
   transform: scale(1.015) translateY(-2px);
 }
-
-/* Drop-shadow langsung mengikuti kontur subjek foto */
 .photo-shadow {
   filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.42));
   transition: filter 0.4s ease;
@@ -79,8 +71,6 @@ body {
 .profile-luma-box:hover .photo-shadow {
   filter: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.55));
 }
-
-/* Background Peta Jaringan Jalan Greater Malang */
 .malang-map-bg {
   position: fixed;
   inset: 0;
@@ -89,42 +79,38 @@ body {
   background-color: var(--bg-page);
   transition: background-color 0.3s ease;
 }
-
-.tg{background:linear-gradient(135deg,#14A7A0,#0D9488)}
-.pg{background:linear-gradient(135deg,#F76B8A,#E11D48)}
-section{scroll-margin-top:6rem}
-.no-scrollbar::-webkit-scrollbar{display:none}
-.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tg { background: linear-gradient(135deg, #14A7A0, #0D9488); }
+.pg { background: linear-gradient(135deg, #F76B8A, #E11D48); }
+section { scroll-margin-top: 6rem; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body class="min-h-screen">
 
-<!-- BACKGROUND GREATER MALANG STREETMAP NETWORK PATTERN -->
+<!-- BACKGROUND GREATER MALANG STREETMAP NETWORK -->
 <div class="malang-map-bg" aria-hidden="true">
   <canvas id="malang-canvas" class="w-full h-full block"></canvas>
 </div>
 
 <div id="toast" class="fixed top-5 right-5 z-[60] -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold"></div>
 
-<!-- NAVBAR SEMI-TRANSPARAN DENGAN LOGO SUNGGUHAN -->
-<header class="sticky top-0 z-40 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
+<!-- NAVBAR -->
+<header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
     <a href="#hero" class="flex items-center gap-3 group">
-      <img src="assets/nav-logo.svg" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
+      <img src="assets/nav-logo.svg" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'">
       <div><span class="font-extrabold text-sm block leading-tight text-slate-900 dark:text-white">M. Agung Wibowo, A.Md.T., S.Tr.Kom.</span></div>
     </a>
-
-    <!-- Kapsul NAV bersih tanpa background maupun outline -->
-    <nav id="nav" class="hidden lg:flex items-center gap-1 bg-transparent border-transparent p-1 text-sm font-semibold"></nav>
-
+    <nav id="nav" class="hidden lg:flex items-center gap-1 p-1 text-sm font-semibold"></nav>
     <div class="flex items-center gap-2.5">
-      <button id="theme-toggle" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="p-2.5 rounded-xl bg-transparent hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition">
+      <button id="theme-toggle" aria-label="Ganti tema gelap/terang" title="Ganti Tema" class="p-2.5 rounded-xl hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition">
         <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
         <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
       </button>
       <a href="#contact" class="hidden sm:inline-flex tg text-white px-5 py-2.5 rounded-xl font-bold text-sm">Hubungi Saya</a>
-      <button id="menu-btn" aria-label="Buka menu" class="lg:hidden p-2.5 rounded-xl bg-transparent hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200"><i data-lucide="menu" class="w-6 h-6"></i></button>
+      <button id="menu-btn" aria-label="Buka menu" class="lg:hidden p-2.5 rounded-xl hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200"><i data-lucide="menu" class="w-6 h-6"></i></button>
     </div>
   </div>
   <div id="menu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-4 py-3 space-y-1"></div>
@@ -138,7 +124,7 @@ section{scroll-margin-top:6rem}
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
 <div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
 <div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-8 sm:px-16 transition-opacity duration-300">
-  <p id="hero-title" class="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight drop-shadow-md"></p>
+  <p id="hero-title" class="max-w-4xl text-2xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight drop-shadow-md"></p>
   <p id="hero-sub" class="mt-3 text-sm sm:text-lg md:text-xl font-medium text-white/90 drop-shadow"></p>
 </div>
 <button id="s-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
@@ -155,18 +141,11 @@ section{scroll-margin-top:6rem}
       <div class="clean-card rounded-3xl p-6 space-y-5 max-w-sm mx-auto lg:max-w-none">
        <div id="profile-box" class="profile-luma-box relative rounded-2xl overflow-hidden aspect-square tg flex items-center justify-center text-white text-7xl font-black cursor-pointer select-none">
          <div class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,_transparent_15%,_rgba(0,0,0,0.45)_100%)]"></div>
-
-         <!-- Layer Dasar dengan drop-shadow mengikuti kontur foto -->
          <img id="prof-base" src="assets/foto-profil.png" alt="M. Agung Wibowo" draggable="false" class="photo-shadow absolute inset-0 w-full h-full object-cover">
-
-         <!-- Layer Luma Fade dengan drop-shadow yang sama -->
          <svg id="prof-luma-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="photo-shadow absolute inset-0 w-full h-full pointer-events-none opacity-0">
             <defs>
                <filter id="luma-matte-filter" color-interpolation-filters="sRGB">
-               <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0
-                                                      0.299 0.587 0.114 0 0
-                                                      0.299 0.587 0.114 0 0
-                                                      0     0     0     1 0"/>
+               <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0"/>
                <feComponentTransfer>
                   <feFuncR id="luma-r" type="linear" slope="6" intercept="-5"/>
                   <feFuncG id="luma-g" type="linear" slope="6" intercept="-5"/>
@@ -179,13 +158,13 @@ section{scroll-margin-top:6rem}
             </defs>
             <image id="prof-next-img" href="assets/foto-profil.png" width="100" height="100" preserveAspectRatio="xMidYMid slice" mask="url(#luma-mask)"/>
          </svg>
-         </div>
-        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+       </div>
+       <div class="flex flex-wrap gap-2 text-xs font-semibold">
           <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">Laravel</span>
           <span class="px-3 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-100 dark:border-teal-800">Next.js</span>
           <span class="px-3 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-100 dark:border-pink-800">ESP32</span>
           <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">Figma</span>
-        </div>
+       </div>
       </div>
     </div>
 
@@ -334,585 +313,72 @@ section{scroll-margin-top:6rem}
 </div>
 </div>
 
+<!-- SCRIPT 1: UI & DATA PORTOFOLIO -->
 <script>
-const $=s=>document.querySelector(s);
+const $ = s => document.querySelector(s);
+function renderIcons() {
+  try { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); } catch (e) {}
+}
 
-/* Toggle Light / Dark Mode */
-$('#theme-toggle').onclick=()=>{
-  const isDark=document.documentElement.classList.toggle('dark');
-  localStorage.theme=isDark?'dark':'light';
+$('#theme-toggle').onclick = () => {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
 };
 
-/* =====================================================================
-   RENDERER PETA GREATER MALANG (DESKTOP + MOBILE + TOUCH + FALLBACK)
-   ===================================================================== */
-const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
-const CACHE_KEY = 'greater_malang_osm_v2';
-let malangRoads = null;
-let mapMaskCanvas = null;
-let mapMaskSize = { w: 0, h: 0, dark: null };
-let mousePos = { x: -9999, y: -9999, active: false };
-let hoverIntensity = 0;
+const NAV = [['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
 
-// 48 Titik Landmark & Simpang Penting (Klojen, Sawojajar, Sukun, Dieng-Tidar, Tumpang)
-const MALANG_NODES = [
-  // Kecamatan Klojen (Pusat Kota)
-  { lat: -7.9771, lon: 112.6340, color: '#0F766E', r: 2.0 }, // Bundaran Tugu Malang
-  { lat: -7.9826, lon: 112.6308, color: '#0F766E', r: 2.0 }, // Alun-Alun Merdeka Malang
-  { lat: -7.9778, lon: 112.6372, color: '#9D174D', r: 1.5 }, // Stasiun Malang Kota Baru
-  { lat: -7.9765, lon: 112.6312, color: '#0F766E', r: 1.5 }, // Kayutangan Heritage
-  { lat: -7.9666, lon: 112.6256, color: '#9D174D', r: 1.5 }, // Simpang Balapan / Ijen
-  { lat: -7.9722, lon: 112.6238, color: '#0F766E', r: 1.5 }, // Jalan Besar Ijen
-  { lat: -7.9698, lon: 112.6328, color: '#0F766E', r: 1.5 }, // Rampal / Panglima Sudirman
-  { lat: -7.9845, lon: 112.6345, color: '#0F766E', r: 1.5 }, // Pasar Besar Malang
-  { lat: -7.9882, lon: 112.6318, color: '#9D174D', r: 1.5 }, // Comboran
-  { lat: -7.9648, lon: 112.6335, color: '#0F766E', r: 1.5 }, // Celaket
-  { lat: -7.9745, lon: 112.6282, color: '#9D174D', r: 1.5 }, // Stadion Gajayana
-
-  // Sawojajar & Madyopuro
-  { lat: -7.9735, lon: 112.6625, color: '#0F766E', r: 2.0 }, // Danau Toba Sawojajar
-  { lat: -7.9685, lon: 112.6585, color: '#9D174D', r: 1.5 }, // Danau Ranau / Sawojajar Utara
-  { lat: -7.9775, lon: 112.6565, color: '#0F766E', r: 1.5 }, // Danau Bratan / Sawojajar Barat
-  { lat: -7.9795, lon: 112.6655, color: '#9D174D', r: 1.5 }, // Danau Kerinci / Sawojajar Tengah
-  { lat: -7.9815, lon: 112.6685, color: '#0F766E', r: 1.5 }, // Velodrome Madyopuro
-  { lat: -7.9785, lon: 112.6765, color: '#9D174D', r: 1.5 }, // Exit Tol Madyopuro
-  { lat: -7.9865, lon: 112.6615, color: '#0F766E', r: 1.5 }, // Kedungkandang / Ki Ageng Gribig
-  { lat: -7.9625, lon: 112.6635, color: '#9D174D', r: 1.5 }, // Sulfat Timur / Pandanwangi
-
-  // Sukun & Sekitarnya
-  { lat: -7.9895, lon: 112.6155, color: '#0F766E', r: 2.0 }, // Simpang Empat Sukun / Klayatan
-  { lat: -7.9835, lon: 112.6242, color: '#9D174D', r: 1.5 }, // Kasin / Arif Margono
-  { lat: -7.9945, lon: 112.6125, color: '#0F766E', r: 1.5 }, // Bandulan / Raya Candi
-  { lat: -7.9985, lon: 112.6185, color: '#9D174D', r: 1.5 }, // Kebonsari / S. Supriadi
-  { lat: -8.0045, lon: 112.6255, color: '#0F766E', r: 1.5 }, // Gadang Utara / Satsui Tubun
-  { lat: -7.9875, lon: 112.6055, color: '#9D174D', r: 1.5 }, // Mulyorejo / Tebo
-  { lat: -7.9925, lon: 112.6245, color: '#0F766E', r: 1.5 }, // Tanjungrejo
-
-  // Dieng - Tidar & Malang Barat
-  { lat: -7.9720, lon: 112.6065, color: '#9D174D', r: 2.0 }, // Cyber Mall / Raya Langsep
-  { lat: -7.9625, lon: 112.6085, color: '#0F766E', r: 1.5 }, // Galunggung / Dieng Atas
-  { lat: -7.9675, lon: 112.5985, color: '#9D174D', r: 1.5 }, // Lembah Dieng / Pisang Candi
-  { lat: -7.9595, lon: 112.5955, color: '#0F766E', r: 1.5 }, // Raya Tidar / Karangbesuki
-  { lat: -7.9545, lon: 112.5895, color: '#9D174D', r: 1.5 }, // Puncak Tidar / Villa Puncak Tidar
-  { lat: -7.9515, lon: 112.5985, color: '#0F766E', r: 1.5 }, // Universitas Ma Chung / Joyo Agung
-  { lat: -7.9665, lon: 112.5865, color: '#9D174D', r: 1.5 }, // Kalisongo / Dau Selatan
-  { lat: -7.9792, lon: 112.6168, color: '#0F766E', r: 1.5 }, // Terusan Dieng / Bareng
-
-  // Koridor Timur: Pakis - Tumpang
-  { lat: -7.9635, lon: 112.6945, color: '#0F766E', r: 1.5 }, // Sekarpuro / Bandara Abd. Saleh
-  { lat: -7.9725, lon: 112.7125, color: '#9D174D', r: 1.5 }, // Asrikaton / Pakis
-  { lat: -7.9815, lon: 112.7285, color: '#0F766E', r: 1.5 }, // Kedungrejo / Jeru Tumpang
-  { lat: -7.9925, lon: 112.7425, color: '#9D174D', r: 1.5 }, // Malangsuko / Raya Tumpang
-  { lat: -8.0045, lon: 112.7565, color: '#0F766E', r: 2.0 }, // Alun-Alun / Pasar Tumpang
-  { lat: -8.0085, lon: 112.7515, color: '#9D174D', r: 1.5 }, // Candi Jago / Tumpang Selatan
-  { lat: -7.9965, lon: 112.7585, color: '#0F766E', r: 1.5 }, // Bokor / Tumpang Utara
-
-  // Koridor Kampus & Utara
-  { lat: -7.9465, lon: 112.6156, color: '#0F766E', r: 2.0 }, // Polinema / Soekarno-Hatta
-  { lat: -7.9525, lon: 112.6138, color: '#9D174D', r: 1.5 }, // Universitas Brawijaya (UB)
-  { lat: -7.9602, lon: 112.6175, color: '#0F766E', r: 1.5 }, // Universitas Negeri Malang (UM)
-  { lat: -7.9425, lon: 112.6415, color: '#9D174D', r: 1.5 }, // Blimbing / Ahmad Yani
-  { lat: -7.9555, lon: 112.6465, color: '#0F766E', r: 1.5 }, // Bunulrejo / Sulfat Barat
-  { lat: -7.9885, lon: 112.6415, color: '#9D174D', r: 1.5 }, // Jodipan / Muharto
-  { lat: -7.9985, lon: 112.6365, color: '#0F766E', r: 1.5 }  // Mergosono
+const EDU = [
+  ['D4 Teknik Informatika','Politeknik Negeri Malang','2024-2026','IPK 3.54/4.00','Integrasi Network Attached Storage (NAS) pada Sistem Manajemen File Berbasis Laravel di PT Kereta Api Indonesia Daop 7 Madiun. Mencakup aplikasi web, integrasi penyimpanan jaringan via SMB/CIFS, dan pengelolaan file di jaringan internal perusahaan.'],
+  ['D3 Teknik Komputer','Politeknik Negeri Sriwijaya','2020-2023','IPK 3.47/4.00','Rancang Bangun Alat Pendeteksi Kebisingan dan Pemberi Peringatan Berbasis IoT pada Perpustakaan. Mencakup perancangan hardware, perakitan rangkaian, pemrograman ESP8266, dan integrasi Blynk.']
 ];
 
-const ELEMENT_PALETTE = {
-  light: [
-    [15, 118, 110],  // Deep Teal (#0F766E)
-    [17, 94, 89],    // Darker Teal (#115E59)
-    [14, 116, 144],  // Deep Cyan (#0E7490)
-    [4, 120, 87],    // Deep Emerald (#047857)
-    [3, 105, 161]    // Deep Sky (#0369A1)
-  ],
-  dark: [
-    [17, 94, 89],    // Darker Teal (#115E59)
-    [19, 78, 74],    // Very Deep Teal (#134E4A)
-    [21, 94, 117],   // Darker Cyan (#155E75)
-    [6, 95, 70],     // Darker Emerald (#065F46)
-    [7, 89, 133]     // Darker Sky (#075985)
-  ]
-};
-
-const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
-  x: 0.1 + Math.random() * 0.8,
-  y: 0.1 + Math.random() * 0.8,
-  tx: 0.1 + Math.random() * 0.8,
-  ty: 0.1 + Math.random() * 0.8,
-  rRatio: 0.14 + (i % 4) * 0.02,
-  phase: i * 0.9,
-  speed: 0.0014 + (i % 3) * 0.0003,
-  colorIdx: i % 5
-}));
-
-setInterval(() => {
-  AMBIENT_BLOBS.forEach(blob => {
-    blob.tx = 0.08 + Math.random() * 0.84;
-    blob.ty = 0.08 + Math.random() * 0.84;
-    blob.colorIdx = Math.floor(Math.random() * 5);
-  });
-}, 3500);
-
-function latToMercatorY(lat) {
-  const rad = (lat * Math.PI) / 180;
-  return Math.log(Math.tan(Math.PI / 4 + rad / 2));
-}
-
-function projectCoord(lat, lon, width, height) {
-  const xMin = (BBOX.west * Math.PI) / 180;
-  const xMax = (BBOX.east * Math.PI) / 180;
-  const yMin = latToMercatorY(BBOX.south);
-  const yMax = latToMercatorY(BBOX.north);
-
-  const mapW = xMax - xMin;
-  const mapH = yMax - yMin;
-
-  const scale = Math.max(width / mapW, height / mapH);
-  const offsetX = (width - mapW * scale) / 2;
-  const offsetY = (height - mapH * scale) / 2;
-
-  const x = ((lon * Math.PI) / 180 - xMin) * scale + offsetX;
-  const y = (yMax - latToMercatorY(lat)) * scale + offsetY;
-  return [x, y];
-}
-
-function buildMapMask(w, h, dpr, isDark) {
-  const c = document.createElement('canvas');
-  c.width = w * dpr;
-  c.height = h * dpr;
-  const mCtx = c.getContext('2d');
-  mCtx.scale(dpr, dpr);
-
-  const scaleW = w < 768 ? 1.2 : 1.0;
-
-  // Warna dasar jalan dibuat sedikit kontras dari background agar jaringan peta tetap terbaca halus
-  const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(30, 41, 59, 0.45)'  : 'rgba(203, 213, 225, 0.45)', width: 0.95 * scaleW },
-    secondary: { stroke: isDark ? 'rgba(51, 65, 85, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 1.45 * scaleW },
-    primary:   { stroke: isDark ? 'rgba(71, 85, 105, 0.65)' : 'rgba(100, 116, 139, 0.60)', width: 2.10 * scaleW },
-    water:     { stroke: isDark ? 'rgba(30, 41, 59, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 2.50 * scaleW },
-    rail:      { stroke: isDark ? 'rgba(51, 65, 85, 0.55)'  : 'rgba(148, 163, 184, 0.55)', width: 1.45 * scaleW, dash: [5, 4] }
-  };
-
-  ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
-    const st = baseStyles[layer];
-    mCtx.beginPath();
-    mCtx.strokeStyle = st.stroke;
-    mCtx.lineWidth = st.width;
-    mCtx.setLineDash(st.dash || []);
-
-    (malangRoads[layer] || []).forEach(coords => {
-      for (let i = 0; i < coords.length; i++) {
-        const [x, y] = projectCoord(coords[i][0], coords[i][1], w, h);
-        if (i === 0) mCtx.moveTo(x, y);
-        else mCtx.lineTo(x, y);
-      }
-    });
-    mCtx.stroke();
-  });
-  mCtx.setLineDash([]);
-
-  mapMaskCanvas = c;
-  mapMaskSize = { w, h, dark: isDark };
-}
-  
-const baseGlowCanvas = document.createElement('canvas');
-const hoverGlowCanvas = document.createElement('canvas');
-
-function renderAnimatedMalangMap(now = performance.now()) {
-  const canvas = document.getElementById('malang-canvas');
-  if (!canvas || !malangRoads) {
-    requestAnimationFrame(renderAnimatedMalangMap);
-    return;
-  }
-
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const isMobile = w < 768;
-  const dpr = isMobile ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
-  const isDark = document.documentElement.classList.contains('dark');
-
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-  }
-
-  if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
-    buildMapMask(w, h, dpr, isDark);
-  }
-
-  const ctx = canvas.getContext('2d');
-  ctx.save();
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
-
-  const bgRGB = isDark ? [11, 17, 32] : [255, 255, 255];
-  const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
-
-  baseGlowCanvas.width = Math.round(w * dpr);
-  baseGlowCanvas.height = Math.round(h * dpr);
-  const bCtx = baseGlowCanvas.getContext('2d');
-  bCtx.scale(dpr, dpr);
-  bCtx.globalCompositeOperation = 'source-over';
-
-  const maxBaseAlpha = isDark
-    ? (isMobile ? 0.45 : 0.55)
-    : (isMobile ? 0.35 : 0.45);
-
-  AMBIENT_BLOBS.forEach(blob => {
-    blob.x += (blob.tx - blob.x) * 0.015;
-    blob.y += (blob.ty - blob.y) * 0.015;
-
-    const wave = (Math.sin(now * blob.speed + blob.phase) + 1) / 2;
-    const targetRGB = palette[blob.colorIdx % palette.length];
-
-    const r = Math.round(bgRGB[0] + (targetRGB[0] - bgRGB[0]) * wave);
-    const g = Math.round(bgRGB[1] + (targetRGB[1] - bgRGB[1]) * wave);
-    const b = Math.round(bgRGB[2] + (targetRGB[2] - bgRGB[2]) * wave);
-
-    const cx = blob.x * w;
-    const cy = blob.y * h;
-    const radius = isMobile ? Math.max(w, h) * 0.22 : Math.max(w, h) * blob.rRatio;
-    const alpha = wave * maxBaseAlpha;
-
-    const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
-    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.6).toFixed(3)})`);
-    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-    bCtx.fillStyle = grad;
-    bCtx.fillRect(0, 0, w, h);
-  });
-
-  bCtx.globalCompositeOperation = 'destination-in';
-  bCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
-  ctx.drawImage(baseGlowCanvas, 0, 0, w, h);
-
-  const targetHover = mousePos.active ? 1 : 0;
-  hoverIntensity += (targetHover - hoverIntensity) * 0.08;
-
-  if (hoverIntensity > 0.005 && mousePos.x > 0) {
-    hoverGlowCanvas.width = Math.round(w * dpr);
-    hoverGlowCanvas.height = Math.round(h * dpr);
-    const hCtx = hoverGlowCanvas.getContext('2d');
-    hCtx.scale(dpr, dpr);
-
-    const magentaRGB = isDark ? [190, 24, 93] : [244, 114, 182];
-    const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
-    const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
-    const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
-
-    const hoverRadius = isMobile ? Math.min(w, h) * 0.28 : Math.max(w, h) * 0.14;
-    const maxHoverAlpha = isDark ? 0.68 : 0.38;
-    const hAlpha = hoverIntensity * maxHoverAlpha;
-
-    const hGrad = hCtx.createRadialGradient(
-      mousePos.x, mousePos.y, 0,
-      mousePos.x, mousePos.y, hoverRadius
-    );
-    hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
-    hGrad.addColorStop(0.55, `rgba(${hr}, ${hg}, ${hb}, ${(hAlpha * 0.6).toFixed(3)})`);
-    hGrad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, 0)`);
-
-    hCtx.fillStyle = hGrad;
-    hCtx.fillRect(0, 0, w, h);
-
-    hCtx.globalCompositeOperation = 'destination-in';
-    hCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
-    ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
-  }
-
-  // Titik Node Koordinat Greater Malang (Kelap-Kelip Pink)
-  MALANG_NODES.forEach((node, idx) => {
-    const [x, y] = projectCoord(node.lat, node.lon, w, h);
-
-    const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
-    const blinkPhase = idx * 1.37;
-    const pulse = (Math.sin(now * blinkSpeed + blinkPhase) + 1) / 2;
-    const easePulse = pulse * pulse * (3 - 2 * pulse);
-
-    const activeColor = isDark ? '#EC4899' : '#F472B6';
-
-    const haloHex = Math.round(5 + easePulse * 35).toString(16).padStart(2, '0');
-    const coreHex = Math.round(24 + easePulse * 176).toString(16).padStart(2, '0');
-
-    ctx.beginPath();
-    ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
-    ctx.fillStyle = activeColor + haloHex;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
-    ctx.fillStyle = activeColor + coreHex;
-    ctx.fill();
-  });
-
-  ctx.restore();
-  requestAnimationFrame(renderAnimatedMalangMap);
-}
-
-function buildFallbackMalangGrid() {
-  const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
-  const steps = 16;
-  const latStep = (BBOX.north - BBOX.south) / steps;
-  const lonStep = (BBOX.east - BBOX.west) / steps;
-
-  for (let i = 0; i <= steps; i++) {
-    const lat = BBOX.south + i * latStep;
-    const lon = BBOX.west + i * lonStep;
-    const target = i % 4 === 0 ? parsed.primary : (i % 2 === 0 ? parsed.secondary : parsed.minor);
-    target.push([[lat, BBOX.west], [lat + latStep * 0.15, BBOX.east]]);
-    target.push([[BBOX.south, lon], [BBOX.north, lon + lonStep * 0.15]]);
-  }
-  return parsed;
-}
-
-async function initGreaterMalangMap() {
-  // 1. Tampilkan pola awal & 48 node pink seketika (tanpa layar kosong saat loading)
-  malangRoads = buildFallbackMalangGrid();
-  requestAnimationFrame(renderAnimatedMalangMap);
-
-  // 2. Cek cache lokal
-  const cached = localStorage.getItem(CACHE_KEY);
-  if (cached) {
-    try {
-      const parsedCache = JSON.parse(cached);
-      if (parsedCache.primary?.length || parsedCache.minor?.length) {
-        malangRoads = parsedCache;
-        mapMaskCanvas = null; // Paksa rebuild mask dengan data OSM asli
-        return;
-      }
-    } catch (e) { localStorage.removeItem(CACHE_KEY); }
-  }
-
-  // 3. Ambil data jalan asli Greater Malang dari Overpass API
-  const query = `
-    [out:json][timeout:25];
-    (
-      way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});
-      way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});
-      way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});
-    );
-    out geom;
-  `;
-
-  const endpoints = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter'
-  ];
-
-  for (const url of endpoints) {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(query)
-      });
-      if (!res.ok) continue;
-      const data = await res.json();
-
-      const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
-      (data.elements || []).forEach(el => {
-        if (!el.geometry || el.geometry.length < 2) return;
-        const pts = el.geometry
-          .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
-          .map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
-
-        const t = el.tags || {};
-        if (t.waterway) parsed.water.push(pts);
-        else if (t.railway) parsed.rail.push(pts);
-        else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
-        else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
-        else parsed.minor.push(pts);
-      });
-
-      if (parsed.primary.length || parsed.minor.length) {
-        malangRoads = parsed;
-        mapMaskCanvas = null; // Rebuild mask memakai data jalan asli
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
-        return;
-      }
-    } catch (err) {
-      console.warn('Gagal memuat dari:', url, err);
-    }
-  }
-}
- 
-  malangRoads = buildFallbackMalangGrid();
-  requestAnimationFrame(renderAnimatedMalangMap);
-}
-
-window.addEventListener('mousemove', e => {
-  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
-  mousePos.x = e.clientX;
-  mousePos.y = e.clientY;
-  mousePos.active = !overContent;
-});
-
-window.addEventListener('mouseleave', () => {
-  mousePos.active = false;
-});
-
-window.addEventListener('touchstart', e => {
-  const touch = e.touches[0];
-  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
-  mousePos.x = touch.clientX;
-  mousePos.y = touch.clientY;
-  mousePos.active = !overContent;
-}, { passive: true });
-
-window.addEventListener('touchmove', e => {
-  const touch = e.touches[0];
-  mousePos.x = touch.clientX;
-  mousePos.y = touch.clientY;
-}, { passive: true });
-
-window.addEventListener('touchend', () => {
-  mousePos.active = false;
-});
-
-initGreaterMalangMap();
-
-/* =====================================================================
-   DATA PORTOFOLIO & LOGIKA KOMPONEN UI
-   ===================================================================== */
-const NAV=[['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
-
-const PROFILE_THEMES = [
-  { src: 'assets/foto-profil.png' },
-  { src: 'assets/foto-profil-pixel.png' },
-  { src: 'assets/foto-profil-anime.png' },
-  { src: 'assets/foto-profil-rotoscope.png' }
+const SKILLS = [
+  ['code-2','Software Development',['PHP','Laravel','JavaScript','Next.js','Node.js','Express','Dart','Python','HTML & CSS','Leaflet.js']],
+  ['database','Database Management',['MySQL','PostgreSQL','PostGIS','SQL']],
+  ['network','IT Infrastructure & Networking',['Computer Networking','Network Administration','Routing & Configuration','Windows NAS','SMB/CIFS Integration']],
+  ['cpu','Internet of Things',['ESP32','ESP8266','Blynk','Hardware Assembly','Microcontroller Programming']],
+  ['palette','UI/UX & Creative Design',['Figma','UI/UX Design','Adobe Illustrator','Affinity','CorelDRAW','Adobe Photoshop','Photography']],
+  ['git-branch','Development Tools',['Git','GitHub','Docker','Jest + Supertest']]
 ];
 
-(function initProfileLumaSVG() {
-  const box = $('#profile-box');
-  const baseImg = $('#prof-base');
-  const lumaSvg = $('#prof-luma-svg');
-  const maskImg = $('#prof-mask-img');
-  const nextImg = $('#prof-next-img');
-  const lR = $('#luma-r'), lG = $('#luma-g'), lB = $('#luma-b');
+const CATS = {web:'Web & Software',iot:'IoT & Hardware',design:'Desain'};
+const P = [
+  {s:'proyek-geo-report',c:'web',i:'map-pin',t:'Geo-Report',y:'2026',r:'Developer & Spatial Engineer',d:['Aplikasi web yang memungkinkan warga melaporkan masalah kota (jalan berlubang, lampu jalan mati, sampah menumpuk, drainase tersumbat, dll.) dengan menandai lokasi di peta atau memakai GPS perangkat.','Setiap laporan menyimpan koordinat, kategori, deskripsi, dan foto. Admin dapat mengubah status laporan, menggambar zona rawan berbentuk poligon, dan melihat statistik laporan.'],k:['Pelaporan berbasis peta: klik peta atau tombol "Gunakan Lokasi Saya" (GPS), alamat terisi otomatis lewat reverse geocoding, upload foto opsional','Pencarian spasial: filter radius, N laporan terdekat (KNN), filter kategori, dan heatmap kepadatan','Zona rawan: area poligon digambar langsung di peta, laporan di dalam zona otomatis ditandai','Dashboard statistik (jumlah laporan per kategori dan status) dalam bentuk modal','Panel admin dengan login JWT: ubah status, hapus laporan, dan CRUD zona','Riwayat "Laporan Saya" per perangkat, dark mode, tampilan responsif, dan PWA yang bisa diinstal'],tech:['PostgreSQL','PostGIS','Node.js','Express','REST API','GeoJSON','JWT + bcrypt','Leaflet.js','Leaflet.markercluster','Leaflet.heat','Leaflet.draw','LocationIQ','OpenStreetMap','Jest + Supertest','Docker','Git/GitHub']},
+  {s:'proyek-nas-laravel',c:'web',i:'server',t:'Laravel File Management System Integrated with NAS',y:'2025',r:'Backend Developer & DevOps',o:'PT Kereta Api Indonesia Daop 7 Madiun',d:['Sistem manajemen file berbasis Laravel yang terintegrasi dengan Network Attached Storage (NAS) berbasis Windows melalui protokol SMB/CIFS di jaringan internal perusahaan.','Proyek ini berfokus pada integrasi aplikasi web dengan infrastruktur penyimpanan jaringan untuk mendukung pengelolaan dokumen perusahaan.'],k:['Pengembangan backend sistem manajemen file dengan Laravel','Integrasi aplikasi dengan Windows NAS','Implementasi komunikasi penyimpanan melalui protokol SMB/CIFS','Pengembangan sistem pengelolaan file berbasis jaringan internal'],tech:['Laravel','PHP','JavaScript','Windows NAS','SMB/CIFS','MySQL']},
+  {s:'proyek-smart-parking',c:'iot',i:'car',t:'Smart Parking IoT Prototype',y:'2025',r:'IoT System, Hardware & Network',d:['Prototipe sistem parkiran berbasis Internet of Things menggunakan ESP32.'],k:['Perancangan visualisasi perangkat IoT','Pengembangan konektivitas antar-ESP32','Integrasi komponen perangkat keras dan kelistrikan'],tech:['ESP32','IoT','Electronics','Networking']},
+  {s:'proyek-sports-field',c:'web',i:'calendar-days',t:'Sports Field Rental Information System',y:'2025',r:'Frontend Developer',d:['Antarmuka website sistem informasi penyewaan lapangan olahraga yang dibangun dengan Next.js.'],k:['Tampilan dashboard','Halaman daftar penyewaan','Antarmuka pemesanan lapangan olahraga'],tech:['Next.js','JavaScript','Frontend Development']},
+  {s:'proyek-healthcare',c:'web',i:'heart-pulse',t:'Polinema Healthcare Information System',y:'2022',r:'Full Stack Developer',d:['Sistem informasi kesehatan Politeknik Negeri Malang berbasis Laravel.'],k:['Fitur chat telemedicine','Tampilan antarmuka percakapan untuk komunikasi di dalam sistem'],tech:['Laravel','PHP','Web Development']},
+  {s:'proyek-noise-detection',c:'iot',i:'volume-2',t:'IoT Noise Detection and Warning System',y:'2022',r:'IoT Engineer',d:['Alat pendeteksi kebisingan dan pemberi peringatan berbasis IoT untuk lingkungan perpustakaan. Proyek ini juga menjadi tugas akhir D3 Teknik Komputer.'],k:['Perancangan perangkat keras','Perakitan rangkaian elektronik','Pemrograman ESP8266','Integrasi Blynk sebagai antarmuka pemantauan'],tech:['ESP8266','Blynk','IoT','Electronics','Microcontroller Programming']},
+  {s:'proyek-it-lrt-checklist',c:'web',i:'clipboard-check',t:'IT and LRT Equipment Checklist Information System',y:'2022',r:'Backend Developer',o:'PT Kereta Api Indonesia Divre III Palembang',d:['Website PHP Native untuk mendukung pengelolaan checklist perangkat IT dan LRT.','Sistem menyediakan fitur checklist untuk staf IT dan fitur pelaporan bagi manajer untuk memeriksa hasil pemeriksaan perangkat di lingkup Divre III Palembang.'],k:['Fitur checklist untuk staf IT','Fitur pelaporan bagi manajer'],tech:['PHP Native','Web Development','Database']},
+  {s:'proyek-karai-hampers',c:'web',i:'shopping-bag',t:'Karai Hampers Catalog Design',y:'2021',r:'FrontEnd Developer',o:'Karai Hampers',d:['Perancangan website yang berisikan Katalog macam-macam Hampers.'],k:['Membuat Katalog pada perancangan website'],tech:['Bootstrap','CSS','Web Development']},
+  {s:'proyek-web-jurusan',c:'web',i:'school',t:'Website Jurusan Teknik Komputer',y:'2021',r:'FrontEnd Developer',o:'Teknik Komputer Polsri',d:['Website yang menampilkan Informasi seputar Jurusan Teknik Komputer Politeknik Negeri Sriwijaya.'],k:['Tampilan Daftar Dosen menggunakan Card'],tech:['CSS','Web Development']},
+  {s:'proyek-social-on-stage',c:'design',i:'palette',t:'Social on Stage Instagram Carousel Design',y:'2020',r:'Graphic Designer',o:'Fakultas Hukum Universitas Lampung',d:['Desain feed Instagram berbentuk carousel sebagai materi publikasi sebelum acara Social on Stage Fakultas Hukum Universitas Lampung(@sos.fhunila).','Proyek ini menunjukkan pengalaman dalam desain grafis, publikasi digital, dan komunikasi visual untuk kebutuhan acara.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
+  {s:'proyek-feeds-hmj-tekkom',c:'design',i:'image',t:'HMJ Teknik Komputer Polsri Instagram Feeds & Stories',y:'2021-2022',r:'Graphic Designer',o:'HMJ Teknik Komputer Politeknik Negeri Sriwijaya (@hmjteknikkomputer)',d:['Desain feeds carousel Instagram untuk akun @hmjteknikkomputer sebagai materi publikasi himpunan mahasiswa.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
+  {s:'proyek-feeds-osis-sman5',c:'design',i:'image',t:'OSIS SMAN 5 Palembang Instagram Feeds & Stories',y:'2018-2019',r:'Graphic Designer',o:'OSIS SMA Negeri 5 Palembang (@smanleestagram)',d:['Desain feeds carousel Instagram untuk akun @smanleestagram sebagai materi publikasi OSIS.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']}
+];
 
-  if (!box || !baseImg || !lumaSvg) return;
+const ORGS = [
+  ['HMJ Teknik Komputer Polsri','Ketua Media dan Informasi (Medinfo)','2021-2023','Terlibat dalam kegiatan organisasi di bidang media informasi dan publikasi.'],
+  ['Google Developer Group on Campus Polsri','Core Team Mentor UI/UX','2022-2023','Mentor UI/UX di komunitas pengembang kampus: desain antarmuka, pengalaman pengguna, dan berbagi pengetahuan.'],
+  ['Valter 2022 - Festival Multimedia dan Teknik Komputer','Ketua Pelaksana','2022','Memimpin koordinasi kegiatan dan pengelolaan acara mahasiswa Polsri.'],
+  ['Penerapan Iptek Pengembangan Kewilayahan POLSRI','Anggota Publikasi dan Dokumentasi','2022','Publikasi dan dokumentasi kegiatan Kampung Eduwisata Teluk Perepat, Ogan Ilir.'],
+  ['OSIS SMA Negeri 5 Palembang','Anggota Bidang IT','2018-2019','Anggota bidang IT organisasi siswa.'],
+  ['Rohis SMA Negeri 5 Palembang','Anggota Pengelolaan Infaq','2017-2019','Anggota bidang pengelolaan infaq.']
+];
 
-  const validThemes = [];
-  PROFILE_THEMES.forEach(item => {
-    const tester = new Image();
-    tester.onload = () => validThemes.push(item);
-    tester.onerror = () => console.warn('Foto tema tidak ditemukan:', item.src);
-    tester.src = item.src;
-  });
+const CERTS = [
+  ['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
+  ['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]
+];
 
-  let currentIdx = 0;
-  let animId = null;
-  let loopTimer = null;
+const LICENSES = [
+  ['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026','85492.2511.99.6.0014203.2026','','assets/lisensi-network-admin.jpg'],
+  ['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46','','assets/lisensi-multimedia-designer.jpg'],
+  ['TOEIC (Test of English for International Communication) ETS','International Test Center','2026','No. 2082418','https://www.itc-indonesia.co.id/itcosv/logintaker.php','assets/lisensi-toeic.jpg'],
+  ['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022','','assets/lisensi-graphic-designer.jpg']
+];
 
-  function playLumaFade(toIdx, duration = 700) {
-    if (validThemes.length < 2) return;
-    const target = validThemes[toIdx % validThemes.length];
-    if (!target) return;
-
-    maskImg.setAttribute('href', target.src);
-    nextImg.setAttribute('href', target.src);
-    lumaSvg.style.opacity = '1';
-
-    cancelAnimationFrame(animId);
-    const start = performance.now();
-    const slope = 5.5;
-
-    function step(now) {
-      const t = Math.min((now - start) / duration, 1);
-      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const intercept = -slope + ease * (slope + 1);
-
-      lR.setAttribute('slope', slope);
-      lG.setAttribute('slope', slope);
-      lB.setAttribute('slope', slope);
-      lR.setAttribute('intercept', intercept.toFixed(3));
-      lG.setAttribute('intercept', intercept.toFixed(3));
-      lB.setAttribute('intercept', intercept.toFixed(3));
-
-      if (t < 1) {
-        animId = requestAnimationFrame(step);
-      } else {
-        baseImg.src = target.src;
-        lumaSvg.style.opacity = '0';
-        currentIdx = toIdx % validThemes.length;
-      }
-    }
-
-    animId = requestAnimationFrame(step);
-  }
-
-  box.addEventListener('mouseenter', () => {
-    if (validThemes.length < 2) return;
-    playLumaFade(currentIdx + 1);
-    clearInterval(loopTimer);
-    loopTimer = setInterval(() => {
-      playLumaFade(currentIdx + 1);
-    }, 1700);
-  });
-
-  box.addEventListener('mouseleave', () => {
-    clearInterval(loopTimer);
-    if (currentIdx !== 0) {
-      playLumaFade(0, 550);
-    }
-  });
-
-  box.addEventListener('click', () => {
-    if (validThemes.length < 2) return;
-    playLumaFade(currentIdx + 1);
-  });
-})();
-
-const EDU=[
-['D4 Teknik Informatika','Politeknik Negeri Malang','2024-2026','IPK 3.54/4.00','Integrasi Network Attached Storage (NAS) pada Sistem Manajemen File Berbasis Laravel di PT Kereta Api Indonesia Daop 7 Madiun. Mencakup aplikasi web, integrasi penyimpanan jaringan via SMB/CIFS, dan pengelolaan file di jaringan internal perusahaan.'],
-['D3 Teknik Komputer','Politeknik Negeri Sriwijaya','2020-2023','IPK 3.47/4.00','Rancang Bangun Alat Pendeteksi Kebisingan dan Pemberi Peringatan Berbasis IoT pada Perpustakaan. Mencakup perancangan hardware, perakitan rangkaian, pemrograman ESP8266, dan integrasi Blynk.']];
-
-const SKILLS=[
-['code-2','Software Development',['PHP','Laravel','JavaScript','Next.js','Node.js','Express','Dart','Python','HTML & CSS','Leaflet.js']],
-['database','Database Management',['MySQL','PostgreSQL','PostGIS','SQL']],
-['network','IT Infrastructure & Networking',['Computer Networking','Network Administration','Routing & Configuration','Windows NAS','SMB/CIFS Integration']],
-['cpu','Internet of Things',['ESP32','ESP8266','Blynk','Hardware Assembly','Microcontroller Programming']],
-['palette','UI/UX & Creative Design',['Figma','UI/UX Design','Adobe Illustrator','Affinity','CorelDRAW','Adobe Photoshop','Photography']],
-['git-branch','Development Tools',['Git','GitHub','Docker','Jest + Supertest']]];
-
-const CATS={web:'Web & Software',iot:'IoT & Hardware',design:'Desain'};
-const P=[
-{s:'proyek-geo-report',c:'web',i:'map-pin',t:'Geo-Report',y:'2026',r:'Developer & Spatial Engineer',d:['Aplikasi web yang memungkinkan warga melaporkan masalah kota (jalan berlubang, lampu jalan mati, sampah menumpuk, drainase tersumbat, dll.) dengan menandai lokasi di peta atau memakai GPS perangkat.','Setiap laporan menyimpan koordinat, kategori, deskripsi, dan foto. Admin dapat mengubah status laporan, menggambar zona rawan berbentuk poligon, dan melihat statistik laporan.'],k:['Pelaporan berbasis peta: klik peta atau tombol "Gunakan Lokasi Saya" (GPS), alamat terisi otomatis lewat reverse geocoding, upload foto opsional','Pencarian spasial: filter radius, N laporan terdekat (KNN), filter kategori, dan heatmap kepadatan','Zona rawan: area poligon digambar langsung di peta, laporan di dalam zona otomatis ditandai','Dashboard statistik (jumlah laporan per kategori dan status) dalam bentuk modal','Panel admin dengan login JWT: ubah status, hapus laporan, dan CRUD zona','Riwayat "Laporan Saya" per perangkat, dark mode, tampilan responsif, dan PWA yang bisa diinstal'],tech:['PostgreSQL','PostGIS','Node.js','Express','REST API','GeoJSON','JWT + bcrypt','Leaflet.js','Leaflet.markercluster','Leaflet.heat','Leaflet.draw','LocationIQ','OpenStreetMap','Jest + Supertest','Docker','Git/GitHub']},
-{s:'proyek-nas-laravel',c:'web',i:'server',t:'Laravel File Management System Integrated with NAS',y:'2025',r:'Backend Developer & DevOps',o:'PT Kereta Api Indonesia Daop 7 Madiun',d:['Sistem manajemen file berbasis Laravel yang terintegrasi dengan Network Attached Storage (NAS) berbasis Windows melalui protokol SMB/CIFS di jaringan internal perusahaan.','Proyek ini berfokus pada integrasi aplikasi web dengan infrastruktur penyimpanan jaringan untuk mendukung pengelolaan dokumen perusahaan.'],k:['Pengembangan backend sistem manajemen file dengan Laravel','Integrasi aplikasi dengan Windows NAS','Implementasi komunikasi penyimpanan melalui protokol SMB/CIFS','Pengembangan sistem pengelolaan file berbasis jaringan internal'],tech:['Laravel','PHP','JavaScript','Windows NAS','SMB/CIFS','MySQL']},
-{s:'proyek-smart-parking',c:'iot',i:'car',t:'Smart Parking IoT Prototype',y:'2025',r:'IoT System, Hardware & Network',d:['Prototipe sistem parkiran berbasis Internet of Things menggunakan ESP32.'],k:['Perancangan visualisasi perangkat IoT','Pengembangan konektivitas antar-ESP32','Integrasi komponen perangkat keras dan kelistrikan'],tech:['ESP32','IoT','Electronics','Networking']},
-{s:'proyek-sports-field',c:'web',i:'calendar-days',t:'Sports Field Rental Information System',y:'2025',r:'Frontend Developer',d:['Antarmuka website sistem informasi penyewaan lapangan olahraga yang dibangun dengan Next.js.'],k:['Tampilan dashboard','Halaman daftar penyewaan','Antarmuka pemesanan lapangan olahraga'],tech:['Next.js','JavaScript','Frontend Development']},
-{s:'proyek-healthcare',c:'web',i:'heart-pulse',t:'Polinema Healthcare Information System',y:'2022',r:'Full Stack Developer',d:['Sistem informasi kesehatan Politeknik Negeri Malang berbasis Laravel.'],k:['Fitur chat telemedicine','Tampilan antarmuka percakapan untuk komunikasi di dalam sistem'],tech:['Laravel','PHP','Web Development']},
-{s:'proyek-noise-detection',c:'iot',i:'volume-2',t:'IoT Noise Detection and Warning System',y:'2022',r:'IoT Engineer',d:['Alat pendeteksi kebisingan dan pemberi peringatan berbasis IoT untuk lingkungan perpustakaan. Proyek ini juga menjadi tugas akhir D3 Teknik Komputer.'],k:['Perancangan perangkat keras','Perakitan rangkaian elektronik','Pemrograman ESP8266','Integrasi Blynk sebagai antarmuka pemantauan'],tech:['ESP8266','Blynk','IoT','Electronics','Microcontroller Programming']},
-{s:'proyek-it-lrt-checklist',c:'web',i:'clipboard-check',t:'IT and LRT Equipment Checklist Information System',y:'2022',r:'Backend Developer',o:'PT Kereta Api Indonesia Divre III Palembang',d:['Website PHP Native untuk mendukung pengelolaan checklist perangkat IT dan LRT.','Sistem menyediakan fitur checklist untuk staf IT dan fitur pelaporan bagi manajer untuk memeriksa hasil pemeriksaan perangkat di lingkup Divre III Palembang.'],k:['Fitur checklist untuk staf IT','Fitur pelaporan bagi manajer'],tech:['PHP Native','Web Development','Database']},
-{s:'proyek-karai-hampers',c:'web',i:'shopping-bag',t:'Karai Hampers Catalog Design',y:'2021',r:'FrontEnd Developer',o:'Karai Hampers',d:['Perancangan website yang berisikan Katalog macam-macam Hampers.'],k:['Membuat Katalog pada perancangan website'],tech:['Bootstrap','CSS','Web Development']},
-{s:'proyek-web-jurusan',c:'web',i:'school',t:'Website Jurusan Teknik Komputer',y:'2021',r:'FrontEnd Developer',o:'Teknik Komputer Polsri',d:['Website yang menampilkan Informasi seputar Jurusan Teknik Komputer Politeknik Negeri Sriwijaya.'],k:['Tampilan Daftar Dosen menggunakan Card'],tech:['CSS','Web Development']},
-{s:'proyek-social-on-stage',c:'design',i:'palette',t:'Social on Stage Instagram Carousel Design',y:'2020',r:'Graphic Designer',o:'Fakultas Hukum Universitas Lampung',d:['Desain feed Instagram berbentuk carousel sebagai materi publikasi sebelum acara Social on Stage Fakultas Hukum Universitas Lampung(@sos.fhunila).','Proyek ini menunjukkan pengalaman dalam desain grafis, publikasi digital, dan komunikasi visual untuk kebutuhan acara.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
-{s:'proyek-feeds-hmj-tekkom',c:'design',i:'image',t:'HMJ Teknik Komputer Polsri Instagram Feeds & Stories ',y:'2021-2022',r:'Graphic Designer',o:'HMJ Teknik Komputer Politeknik Negeri Sriwijaya (@hmjteknikkomputer)',d:['Desain feeds carousel Instagram untuk akun @hmjteknikkomputer sebagai materi publikasi himpunan mahasiswa.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
-{s:'proyek-feeds-osis-sman5',c:'design',i:'image',t:'OSIS SMAN 5 Palembang Instagram Feeds & Stories',y:'2018-2019',r:'Graphic Designer',o:'OSIS SMA Negeri 5 Palembang (@smanleestagram)',d:['Desain feeds carousel Instagram untuk akun @smanleestagram sebagai materi publikasi OSIS.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']}];
-
-const ORGS=[
-['HMJ Teknik Komputer Polsri','Ketua Media dan Informasi (Medinfo)','2021-2023','Terlibat dalam kegiatan organisasi di bidang media informasi dan publikasi.'],
-['Google Developer Group on Campus Polsri','Core Team Mentor UI/UX','2022-2023','Mentor UI/UX di komunitas pengembang kampus: desain antarmuka, pengalaman pengguna, dan berbagi pengetahuan.'],
-['Valter 2022 - Festival Multimedia dan Teknik Komputer','Ketua Pelaksana','2022','Memimpin koordinasi kegiatan dan pengelolaan acara mahasiswa Polsri.'],
-['Penerapan Iptek Pengembangan Kewilayahan POLSRI','Anggota Publikasi dan Dokumentasi','2022','Publikasi dan dokumentasi kegiatan Kampung Eduwisata Teluk Perepat, Ogan Ilir.'],
-['OSIS SMA Negeri 5 Palembang','Anggota Bidang IT','2018-2019','Anggota bidang IT organisasi siswa.'],
-['Rohis SMA Negeri 5 Palembang','Anggota Pengelolaan Infaq','2017-2019','Anggota bidang pengelolaan infaq.']];
-
-const CERTS=[
-['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
-['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]];
-
-const LICENSES=[
-['Network Administrator Muda','Lembaga Sertifikasi Profesi Polinema','2026','85492.2511.99.6.0014203.2026','','assets/lisensi-network-admin.jpg'],
-['Intermediate Multimedia Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2023','19363531150-46','','assets/lisensi-multimedia-designer.jpg'],
-['TOEIC (Test of English for International Communication) ETS','International Test Center','2026','No. 2082418','https://www.itc-indonesia.co.id/itcosv/logintaker.php','assets/lisensi-toeic.jpg'],
-['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022','','assets/lisensi-graphic-designer.jpg']];
-
-const SLIDES=[
+const SLIDES = [
   {img:'assets/foto-1.jpg',title:'Designing intuitive interfaces,<br>Engineering scalable solutions'},
   {img:'assets/foto-2.jpeg',cap:'Pelaksanaan Magang di PT KAI'},
   {img:'assets/foto-3.jpg',cap:'Ketua Pelaksana Festival Multimedia dan Teknik Komputer'},
@@ -920,144 +386,494 @@ const SLIDES=[
   {img:'assets/foto-5.jpeg',cap:'Mentor UI/UX di Google Developer Group on Campus Polsri'}
 ];
 
-const chip=(t,cls='bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700')=>`<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
-const tone=n=>n%2?['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800']:['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
-const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
+const chip = (t, cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700') => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
+const tone = n => n % 2 ? ['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800'] : ['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
+const banner = (p, n, h) => `<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
 
-$('#nav').innerHTML = NAV.map(([id, l]) =>
-  `<a href="#${id}" class="px-4 py-2 text-slate-800/80 dark:text-slate-200/80 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">${l}</a>`
-).join('');
-$('#menu').innerHTML=NAV.map(([id,l])=>`<a href="#${id}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${l}</a>`).join('');
-$('#menu-btn').onclick=()=>$('#menu').classList.toggle('hidden');
-$('#menu').onclick=()=>$('#menu').classList.add('hidden');
+$('#nav').innerHTML = NAV.map(([id, l]) => `<a href="#${id}" class="px-4 py-2 text-slate-800/80 dark:text-slate-200/80 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">${l}</a>`).join('');
+$('#menu').innerHTML = NAV.map(([id, l]) => `<a href="#${id}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${l}</a>`).join('');
+$('#menu-btn').onclick = () => $('#menu').classList.toggle('hidden');
+$('#menu').onclick = () => $('#menu').classList.add('hidden');
 
-$('#edu').innerHTML=EDU.map(e=>`<div class="clean-card rounded-3xl p-6 space-y-2"><div class="text-xs font-bold text-teal-700 dark:text-teal-400">${e[2]} | ${e[3]}</div><h3 class="font-extrabold text-lg leading-tight">${e[0]}</h3><div class="text-sm font-semibold text-slate-500 dark:text-slate-400">${e[1]}</div><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1"><b>Tugas akhir:</b> ${e[4]}</p></div>`).join('');
+$('#edu').innerHTML = EDU.map(e => `<div class="clean-card rounded-3xl p-6 space-y-2"><div class="text-xs font-bold text-teal-700 dark:text-teal-400">${e[2]} | ${e[3]}</div><h3 class="font-extrabold text-lg leading-tight">${e[0]}</h3><div class="text-sm font-semibold text-slate-500 dark:text-slate-400">${e[1]}</div><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1"><b>Tugas akhir:</b> ${e[4]}</p></div>`).join('');
 
-$('#skill-grid').innerHTML=SKILLS.map((s,n)=>`<div class="clean-card rounded-3xl p-6 space-y-4"><div class="w-11 h-11 rounded-2xl ${tone(n)[1]} border flex items-center justify-center"><i data-lucide="${s[0]}" class="w-5 h-5"></i></div><h3 class="font-bold text-lg">${s[1]}</h3><div class="flex flex-wrap gap-2">${s[2].map(x=>chip(x)).join('')}</div></div>`).join('');
+$('#skill-grid').innerHTML = SKILLS.map((s, n) => `<div class="clean-card rounded-3xl p-6 space-y-4"><div class="w-11 h-11 rounded-2xl ${tone(n)[1]} border flex items-center justify-center"><i data-lucide="${s[0]}" class="w-5 h-5"></i></div><h3 class="font-bold text-lg">${s[1]}</h3><div class="flex flex-wrap gap-2">${s[2].map(x => chip(x)).join('')}</div></div>`).join('');
 
-$('#orgs').innerHTML=ORGS.map(o=>`<div class="clean-card rounded-2xl p-5 space-y-1"><div class="text-xs font-bold text-pink-600 dark:text-pink-400">${o[2]}</div><h4 class="font-extrabold leading-snug">${o[0]}</h4><div class="text-xs font-semibold text-teal-700 dark:text-teal-400">${o[1]}</div><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">${o[3]}</p></div>`).join('');
+$('#orgs').innerHTML = ORGS.map(o => `<div class="clean-card rounded-2xl p-5 space-y-1"><div class="text-xs font-bold text-pink-600 dark:text-pink-400">${o[2]}</div><h4 class="font-extrabold leading-snug">${o[0]}</h4><div class="text-xs font-semibold text-teal-700 dark:text-teal-400">${o[1]}</div><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">${o[3]}</p></div>`).join('');
 
-const cu = c => c[4] || (
-  c[1] === 'Dicoding Indonesia' && c[3]
-    ? 'https://www.dicoding.com/certificates/' + encodeURIComponent(c[3])
-    : c[1] === 'ID-Networks' && c[3]
-      ? 'https://learn.idn.id/sertifikat?q=' + encodeURIComponent(c[3])
-      : ''
-);
-const cl=c=>cu(c)?`<a href="${cu(c)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 font-bold text-teal-700 dark:text-teal-400 hover:underline">Lihat sertifikat<i data-lucide="external-link" class="w-3 h-3"></i></a>`:'';
-$('#cert-groups').innerHTML=CERTS.map(g=>`<div class="space-y-3"><h3 class="font-extrabold flex items-center gap-2"><i data-lucide="${g[1]}" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>${g[0]}</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${g[2].map(c=>`<div class="clean-card rounded-2xl p-4 text-xs"><div class="font-bold text-sm leading-snug">${c[0]}</div><div class="text-slate-500 dark:text-slate-400 mt-1">${c[1]} (${c[2]})</div>${c[3]?`<div class="text-slate-400 dark:text-slate-500 mt-1">ID: ${c[3]}</div>`:''}${cl(c)}</div>`).join('')}</div></div>`).join('');
+const cu = c => c[4] || (c[1] === 'Dicoding Indonesia' && c[3] ? 'https://www.dicoding.com/certificates/' + encodeURIComponent(c[3]) : c[1] === 'ID-Networks' && c[3] ? 'https://learn.idn.id/sertifikat?q=' + encodeURIComponent(c[3]) : '');
+const cl = c => cu(c) ? `<a href="${cu(c)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-2 font-bold text-teal-700 dark:text-teal-400 hover:underline">Lihat sertifikat<i data-lucide="external-link" class="w-3 h-3"></i></a>` : '';
+$('#cert-groups').innerHTML = CERTS.map(g => `<div class="space-y-3"><h3 class="font-extrabold flex items-center gap-2"><i data-lucide="${g[1]}" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>${g[0]}</h3><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${g[2].map(c => `<div class="clean-card rounded-2xl p-4 text-xs"><div class="font-bold text-sm leading-snug">${c[0]}</div><div class="text-slate-500 dark:text-slate-400 mt-1">${c[1]} (${c[2]})</div>${c[3] ? `<div class="text-slate-400 dark:text-slate-500 mt-1">ID: ${c[3]}</div>` : ''}${cl(c)}</div>`).join('')}</div></div>`).join('');
 
-$('#license-grid').innerHTML=LICENSES.map((l,n)=>`
+$('#license-grid').innerHTML = LICENSES.map((l, n) => `
 <div class="snap-start shrink-0 w-[85%] sm:w-[46%] lg:w-[31.5%] clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition">
   <div class="relative rounded-2xl overflow-hidden aspect-[16/10] ${tone(n)[1]} border flex flex-col items-center justify-center gap-1.5">
     <i data-lucide="badge-check" class="w-10 h-10"></i>
     <span class="text-[11px] font-semibold opacity-75">Sertifikat Lisensi</span>
-    ${l[5]?`<img src="${l[5]}" alt="Sertifikat ${l[0]}" loading="lazy" onclick="openImgModal('${l[5]}','${l[0].replace(/'/g,"\\'")}')" title="Klik untuk memperbesar" class="absolute inset-0 w-full h-full object-cover cursor-zoom-in hover:scale-105 transition duration-300" onerror="this.remove()">`:''}
+    ${l[5] ? `<img src="${l[5]}" alt="Sertifikat ${l[0]}" loading="lazy" onclick="openImgModal('${l[5]}','${l[0].replace(/'/g,"\\'")}')" title="Klik untuk memperbesar" class="absolute inset-0 w-full h-full object-cover cursor-zoom-in hover:scale-105 transition duration-300" onerror="this.remove()">` : ''}
   </div>
   <div class="flex-1 space-y-1.5">
     <h3 class="font-extrabold leading-snug">${l[0]}</h3>
     <div class="text-xs text-slate-500 dark:text-slate-400">${l[1]} (${l[2]})</div>
-    ${l[3]?`<div class="text-xs text-slate-400 dark:text-slate-500">ID: ${l[3]}</div>`:''}
+    ${l[3] ? `<div class="text-xs text-slate-400 dark:text-slate-500">ID: ${l[3]}</div>` : ''}
     <div class="text-xs">${cl(l)}</div>
   </div>
 </div>`).join('');
 
-const licGrid=$('#license-grid');
-$('#lic-prev').onclick=()=>licGrid.scrollBy({left:-licGrid.clientWidth*0.75,behavior:'smooth'});
-$('#lic-next').onclick=()=>licGrid.scrollBy({left:licGrid.clientWidth*0.75,behavior:'smooth'});
+const licGrid = $('#license-grid');
+$('#lic-prev').onclick = () => licGrid.scrollBy({left: -licGrid.clientWidth * 0.75, behavior: 'smooth'});
+$('#lic-next').onclick = () => licGrid.scrollBy({left: licGrid.clientWidth * 0.75, behavior: 'smooth'});
 
-function openImgModal(src,title){
-  $('#im-title').textContent=title;
-  $('#im-src').src=src;
-  $('#im-src').alt='Sertifikat '+title;
+function openImgModal(src, title) {
+  $('#im-title').textContent = title;
+  $('#im-src').src = src;
+  $('#im-src').alt = 'Sertifikat ' + title;
   $('#img-modal').classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   $('#im-close').focus();
 }
-function closeImgModal(){
+function closeImgModal() {
   $('#img-modal').classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
 }
-$('#im-close').onclick=closeImgModal;
-$('#img-modal').onclick=e=>{if(e.target.id==='img-modal')closeImgModal()};
+$('#im-close').onclick = closeImgModal;
+$('#img-modal').onclick = e => { if (e.target.id === 'img-modal') closeImgModal(); };
 
-$('#tabs').innerHTML=[['all','Semua'],...Object.entries(CATS)].map(([k,l],n)=>`<button data-k="${k}" class="tab px-3.5 py-1.5 rounded-lg transition ${n?'text-slate-600 dark:text-slate-300':'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-sm'}">${l}</button>`).join('');
-$('#project-grid').innerHTML=P.map((p,n)=>`<article data-c="${p.c}" class="pcard clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition"><div class="rounded-2xl overflow-hidden">${banner(p,n,'h-40')}</div><div class="flex-1"><div class="flex items-center gap-2 mb-2">${chip(CATS[p.c],tone(n)[1])}${chip(p.y)}</div><h3 class="font-extrabold text-lg leading-snug">${p.t}</h3><div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${p.r}</div><p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${p.d[0]}</p></div><button onclick="openProject('${p.s}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/60 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs flex items-center justify-between transition">Lihat detail proyek<i data-lucide="arrow-up-right" class="w-4 h-4"></i></button></article>`).join('');
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
-document.querySelectorAll('.tab').forEach(t=>{t.className='tab px-3.5 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300'});
-b.className='tab px-3.5 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-sm';
-document.querySelectorAll('.pcard').forEach(c=>c.classList.toggle('hidden',b.dataset.k!=='all'&&c.dataset.c!==b.dataset.k));});
+$('#tabs').innerHTML = [['all','Semua'], ...Object.entries(CATS)].map(([k, l], n) => `<button data-k="${k}" class="tab px-3.5 py-1.5 rounded-lg transition ${n ? 'text-slate-600 dark:text-slate-300' : 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-sm'}">${l}</button>`).join('');
+$('#project-grid').innerHTML = P.map((p, n) => `<article data-c="${p.c}" class="pcard clean-card rounded-3xl p-5 flex flex-col gap-4 hover:border-teal-500 transition"><div class="rounded-2xl overflow-hidden">${banner(p, n, 'h-40')}</div><div class="flex-1"><div class="flex items-center gap-2 mb-2">${chip(CATS[p.c], tone(n)[1])}${chip(p.y)}</div><h3 class="font-extrabold text-lg leading-snug">${p.t}</h3><div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${p.r}</div><p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${p.d[0]}</p></div><button onclick="openProject('${p.s}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/60 hover:text-teal-700 dark:hover:text-teal-300 font-bold text-xs flex items-center justify-between transition">Lihat detail proyek<i data-lucide="arrow-up-right" class="w-4 h-4"></i></button></article>`).join('');
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(t => { t.className = 'tab px-3.5 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-300'; });
+  b.className = 'tab px-3.5 py-1.5 rounded-lg transition bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-sm';
+  document.querySelectorAll('.pcard').forEach(c => c.classList.toggle('hidden', b.dataset.k !== 'all' && c.dataset.c !== b.dataset.k));
+});
 
-function showModal(slug){
-const n=P.findIndex(x=>x.s===slug);if(n<0)return false;const p=P[n];
-$('#m-banner').innerHTML=banner(p,n,'h-44');
-$('#m-meta').textContent=`${CATS[p.c]} | ${p.y}`;
-$('#m-title').textContent=p.t;
-$('#m-body').innerHTML=`<div class="font-semibold text-slate-800 dark:text-slate-200">${p.r}${p.o?`<div class="text-xs font-medium text-slate-500 dark:text-slate-400">${p.o}</div>`:''}</div>${p.d.map(x=>`<p>${x}</p>`).join('')}${p.k.length?`<div><div class="font-bold text-slate-900 dark:text-white mb-1">Kontribusi utama</div><ul class="list-disc pl-5 space-y-1">${p.k.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}<div><div class="font-bold text-slate-900 dark:text-white mb-2">${p.c==='design'?'Fokus':'Teknologi'}</div><div class="flex flex-wrap gap-2">${p.tech.map(x=>chip(x,'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-100 dark:border-teal-800')).join('')}</div></div>`;
-$('#modal').classList.remove('hidden');document.body.classList.add('overflow-hidden');
-lucide.createIcons();$('#m-close').focus();return true;}
-function openProject(slug){if(showModal(slug)&&location.hash!=='#'+slug)location.hash=slug;}
-function closeModal(){$('#modal').classList.add('hidden');document.body.classList.remove('overflow-hidden');if(location.hash.startsWith('#proyek-'))history.pushState(null,'',location.pathname+location.search);}
-$('#m-close').onclick=closeModal;
-$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeImgModal();}});
-function syncHash(){if(!showModal(location.hash.slice(1))){$('#modal').classList.add('hidden');document.body.classList.remove('overflow-hidden');}}
-window.addEventListener('hashchange',syncHash);
+function showModal(slug) {
+  const n = P.findIndex(x => x.s === slug);
+  if (n < 0) return false;
+  const p = P[n];
+  $('#m-banner').innerHTML = banner(p, n, 'h-44');
+  $('#m-meta').textContent = `${CATS[p.c]} | ${p.y}`;
+  $('#m-title').textContent = p.t;
+  $('#m-body').innerHTML = `<div class="font-semibold text-slate-800 dark:text-slate-200">${p.r}${p.o ? `<div class="text-xs font-medium text-slate-500 dark:text-slate-400">${p.o}</div>` : ''}</div>${p.d.map(x => `<p>${x}</p>`).join('')}${p.k.length ? `<div><div class="font-bold text-slate-900 dark:text-white mb-1">Kontribusi utama</div><ul class="list-disc pl-5 space-y-1">${p.k.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}<div><div class="font-bold text-slate-900 dark:text-white mb-2">${p.c === 'design' ? 'Fokus' : 'Teknologi'}</div><div class="flex flex-wrap gap-2">${p.tech.map(x => chip(x, 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-100 dark:border-teal-800')).join('')}</div></div>`;
+  $('#modal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  renderIcons();
+  $('#m-close').focus();
+  return true;
+}
+function openProject(slug) { if (showModal(slug) && location.hash !== '#' + slug) location.hash = slug; }
+function closeModal() { $('#modal').classList.add('hidden'); document.body.classList.remove('overflow-hidden'); if (location.hash.startsWith('#proyek-')) history.pushState(null, '', location.pathname + location.search); }
+$('#m-close').onclick = closeModal;
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeImgModal(); } });
+function syncHash() { if (!showModal(location.hash.slice(1))) { $('#modal').classList.add('hidden'); document.body.classList.remove('overflow-hidden'); } }
+window.addEventListener('hashchange', syncHash);
 
-function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{const e=$('#toast');e.textContent='Email disalin: '+t;e.classList.remove('-translate-y-40','opacity-0');setTimeout(()=>e.classList.add('-translate-y-40','opacity-0'),2500)})}
-
-/* GALERI SLIDER + SWIPE & DRAG */
-let si=0,st;
-$('#slides').innerHTML=SLIDES.map((s,n)=>`<div class="min-w-full h-full relative ${n%2?'pg':'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${(s.cap||s.title||'').replace(/<[^>]*>/g,' ')}" draggable="false" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
-$('#dots').innerHTML=SLIDES.map((_,n)=>`<button aria-label="Foto ${n+1}" class="dot w-2.5 h-2.5 rounded-full bg-white opacity-50"></button>`).join('');
-document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{goSlide(n);play()});
-function goSlide(n){
-  si=(n+SLIDES.length)%SLIDES.length;
-  const cur=SLIDES[si];
-  $('#slides').style.transform=`translateX(-${si*100}%)`;
-  if(cur.title){
-    $('#hero-title').innerHTML=cur.title;
-    $('#hero-sub').textContent=cur.sub||'';
-    $('#hero-sub').classList.toggle('hidden',!cur.sub);
-    $('#hero-cap').classList.remove('opacity-0');
-    $('#cap').classList.add('hidden');
-  }else{
-    $('#hero-cap').classList.add('opacity-0');
-    $('#cap').classList.toggle('hidden',!cur.cap);
-    $('#cap').textContent=cur.cap||'';
-  }
-  document.querySelectorAll('.dot').forEach((d,i)=>{
-    d.classList.toggle('opacity-100',i===si);
-    d.classList.toggle('opacity-50',i!==si);
+function copyText(t) {
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {}).finally(() => {
+    const e = $('#toast');
+    e.textContent = 'Email disalin: ' + t;
+    e.classList.remove('-translate-y-40', 'opacity-0');
+    setTimeout(() => e.classList.add('-translate-y-40', 'opacity-0'), 2500);
   });
 }
-const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function play(){clearInterval(st);if(!reduceMotion)st=setInterval(()=>goSlide(si+1),5000)}
-$('#s-prev').onclick=()=>{goSlide(si-1);play()};
-$('#s-next').onclick=()=>{goSlide(si+1);play()};
 
-const sliderEl=$('#slider');
-let startX=0,isDown=false;
-sliderEl.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;clearInterval(st)},{passive:true});
-sliderEl.addEventListener('touchend',e=>{
-  const diff=e.changedTouches[0].clientX-startX;
-  if(Math.abs(diff)>40)goSlide(diff<0?si+1:si-1);
-  play();
-});
-sliderEl.addEventListener('mousedown',e=>{if(e.target.closest('button'))return;isDown=true;startX=e.clientX;clearInterval(st)});
-window.addEventListener('mouseup',e=>{
-  if(!isDown)return;
-  isDown=false;
-  const diff=e.clientX-startX;
-  if(Math.abs(diff)>40)goSlide(diff<0?si+1:si-1);
-  play();
-});
-sliderEl.addEventListener('mouseenter',()=>clearInterval(st));
-sliderEl.addEventListener('mouseleave',()=>{if(!isDown)play()});
-goSlide(0);play();
+/* GALERI SLIDER */
+let si = 0, st;
+$('#slides').innerHTML = SLIDES.map((s, n) => `<div class="min-w-full h-full relative ${n % 2 ? 'pg' : 'tg'} flex items-center justify-center text-white/90 text-7xl font-black">AW<img src="${s.img}" alt="${(s.cap || s.title || '').replace(/<[^>]*>/g, ' ')}" draggable="false" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`).join('');
+$('#dots').innerHTML = SLIDES.map((_, n) => `<button aria-label="Foto ${n + 1}" class="dot w-2.5 h-2.5 rounded-full bg-white opacity-50"></button>`).join('');
+document.querySelectorAll('.dot').forEach((d, n) => d.onclick = () => { goSlide(n); play(); });
 
-lucide.createIcons();
-if(location.hash.startsWith('#proyek-'))syncHash();
+function goSlide(n) {
+  si = (n + SLIDES.length) % SLIDES.length;
+  const cur = SLIDES[si];
+  $('#slides').style.transform = `translateX(-${si * 100}%)`;
+  if (cur.title) {
+    $('#hero-title').innerHTML = cur.title;
+    $('#hero-sub').textContent = cur.sub || '';
+    $('#hero-sub').classList.toggle('hidden', !cur.sub);
+    $('#hero-cap').classList.remove('opacity-0');
+    $('#cap').classList.add('hidden');
+  } else {
+    $('#hero-cap').classList.add('opacity-0');
+    $('#cap').classList.toggle('hidden', !cur.cap);
+    $('#cap').textContent = cur.cap || '';
+  }
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('opacity-100', i === si);
+    d.classList.toggle('opacity-50', i !== si);
+  });
+}
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play() { clearInterval(st); if (!reduceMotion) st = setInterval(() => goSlide(si + 1), 5000); }
+$('#s-prev').onclick = () => { goSlide(si - 1); play(); };
+$('#s-next').onclick = () => { goSlide(si + 1); play(); };
+
+const sliderEl = $('#slider');
+let startX = 0, isDown = false;
+sliderEl.addEventListener('touchstart', e => { startX = e.touches[0].clientX; clearInterval(st); }, { passive: true });
+sliderEl.addEventListener('touchend', e => { const diff = e.changedTouches[0].clientX - startX; if (Math.abs(diff) > 40) goSlide(diff < 0 ? si + 1 : si - 1); play(); });
+sliderEl.addEventListener('mousedown', e => { if (e.target.closest('button')) return; isDown = true; startX = e.clientX; clearInterval(st); });
+window.addEventListener('mouseup', e => { if (!isDown) return; isDown = false; const diff = e.clientX - startX; if (Math.abs(diff) > 40) goSlide(diff < 0 ? si + 1 : si - 1); play(); });
+sliderEl.addEventListener('mouseenter', () => clearInterval(st));
+sliderEl.addEventListener('mouseleave', () => { if (!isDown) play(); });
+goSlide(0); play();
+
+/* LUMA FADE PROFILE */
+(function () {
+  const themes = [{ src: 'assets/foto-profil.png' }, { src: 'assets/foto-profil-pixel.png' }, { src: 'assets/foto-profil-anime.png' }, { src: 'assets/foto-profil-rotoscope.png' }];
+  const box = $('#profile-box'), baseImg = $('#prof-base'), lumaSvg = $('#prof-luma-svg'), maskImg = $('#prof-mask-img'), nextImg = $('#prof-next-img');
+  const lR = $('#luma-r'), lG = $('#luma-g'), lB = $('#luma-b');
+  if (!box || !baseImg || !lumaSvg) return;
+  const valid = [];
+  themes.forEach(item => { const img = new Image(); img.onload = () => valid.push(item); img.src = item.src; });
+  let idx = 0, animId = null, timer = null;
+  function playFade(toIdx, dur = 700) {
+    if (valid.length < 2) return;
+    const target = valid[toIdx % valid.length];
+    if (!target) return;
+    maskImg.setAttribute('href', target.src); nextImg.setAttribute('href', target.src);
+    lumaSvg.style.opacity = '1'; cancelAnimationFrame(animId);
+    const start = performance.now(), slope = 5.5;
+    function step(now) {
+      const t = Math.min((now - start) / dur, 1);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const intercept = -slope + ease * (slope + 1);
+      lR.setAttribute('slope', slope); lG.setAttribute('slope', slope); lB.setAttribute('slope', slope);
+      lR.setAttribute('intercept', intercept.toFixed(3)); lG.setAttribute('intercept', intercept.toFixed(3)); lB.setAttribute('intercept', intercept.toFixed(3));
+      if (t < 1) animId = requestAnimationFrame(step);
+      else { baseImg.src = target.src; lumaSvg.style.opacity = '0'; idx = toIdx % valid.length; }
+    }
+    animId = requestAnimationFrame(step);
+  }
+  box.addEventListener('mouseenter', () => { if (valid.length < 2) return; playFade(idx + 1); clearInterval(timer); timer = setInterval(() => playFade(idx + 1), 1700); });
+  box.addEventListener('mouseleave', () => { clearInterval(timer); if (idx !== 0) playFade(0, 550); });
+  box.addEventListener('click', () => { if (valid.length >= 2) playFade(idx + 1); });
+})();
+
+renderIcons();
+if (location.hash.startsWith('#proyek-')) syncHash();
+</script>
+
+<!-- SCRIPT 2: PETA GREATER MALANG TERPISAH -->
+<script>
+(function () {
+  const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
+  const CACHE_KEY = 'greater_malang_osm_v2';
+  let malangRoads = null;
+  let mapMaskCanvas = null;
+  let mapMaskSize = { w: 0, h: 0, dark: null };
+  let mousePos = { x: -9999, y: -9999, active: false };
+  let hoverIntensity = 0;
+
+  const MALANG_NODES = [
+    { lat: -7.9771, lon: 112.6340, r: 2.0 }, { lat: -7.9826, lon: 112.6308, r: 2.0 },
+    { lat: -7.9778, lon: 112.6372, r: 1.5 }, { lat: -7.9765, lon: 112.6312, r: 1.5 },
+    { lat: -7.9666, lon: 112.6256, r: 1.5 }, { lat: -7.9722, lon: 112.6238, r: 1.5 },
+    { lat: -7.9698, lon: 112.6328, r: 1.5 }, { lat: -7.9845, lon: 112.6345, r: 1.5 },
+    { lat: -7.9882, lon: 112.6318, r: 1.5 }, { lat: -7.9648, lon: 112.6335, r: 1.5 },
+    { lat: -7.9745, lon: 112.6282, r: 1.5 }, { lat: -7.9735, lon: 112.6625, r: 2.0 },
+    { lat: -7.9685, lon: 112.6585, r: 1.5 }, { lat: -7.9775, lon: 112.6565, r: 1.5 },
+    { lat: -7.9795, lon: 112.6655, r: 1.5 }, { lat: -7.9815, lon: 112.6685, r: 1.5 },
+    { lat: -7.9785, lon: 112.6765, r: 1.5 }, { lat: -7.9865, lon: 112.6615, r: 1.5 },
+    { lat: -7.9625, lon: 112.6635, r: 1.5 }, { lat: -7.9895, lon: 112.6155, r: 2.0 },
+    { lat: -7.9835, lon: 112.6242, r: 1.5 }, { lat: -7.9945, lon: 112.6125, r: 1.5 },
+    { lat: -7.9985, lon: 112.6185, r: 1.5 }, { lat: -8.0045, lon: 112.6255, r: 1.5 },
+    { lat: -7.9875, lon: 112.6055, r: 1.5 }, { lat: -7.9925, lon: 112.6245, r: 1.5 },
+    { lat: -7.9720, lon: 112.6065, r: 2.0 }, { lat: -7.9625, lon: 112.6085, r: 1.5 },
+    { lat: -7.9675, lon: 112.5985, r: 1.5 }, { lat: -7.9595, lon: 112.5955, r: 1.5 },
+    { lat: -7.9545, lon: 112.5895, r: 1.5 }, { lat: -7.9515, lon: 112.5985, r: 1.5 },
+    { lat: -7.9665, lon: 112.5865, r: 1.5 }, { lat: -7.9792, lon: 112.6168, r: 1.5 },
+    { lat: -7.9635, lon: 112.6945, r: 1.5 }, { lat: -7.9725, lon: 112.7125, r: 1.5 },
+    { lat: -7.9815, lon: 112.7285, r: 1.5 }, { lat: -7.9925, lon: 112.7425, r: 1.5 },
+    { lat: -8.0045, lon: 112.7565, r: 2.0 }, { lat: -8.0085, lon: 112.7515, r: 1.5 },
+    { lat: -7.9965, lon: 112.7585, r: 1.5 }, { lat: -7.9465, lon: 112.6156, r: 2.0 },
+    { lat: -7.9525, lon: 112.6138, r: 1.5 }, { lat: -7.9602, lon: 112.6175, r: 1.5 },
+    { lat: -7.9425, lon: 112.6415, r: 1.5 }, { lat: -7.9555, lon: 112.6465, r: 1.5 },
+    { lat: -7.9885, lon: 112.6415, r: 1.5 }, { lat: -7.9985, lon: 112.6365, r: 1.5 }
+  ];
+
+  const ELEMENT_PALETTE = {
+    light: [[15, 118, 110], [17, 94, 89], [14, 116, 144], [4, 120, 87], [3, 105, 161]],
+    dark: [[17, 94, 89], [19, 78, 74], [21, 94, 117], [6, 95, 70], [7, 89, 133]]
+  };
+
+  const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
+    x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.8,
+    tx: 0.1 + Math.random() * 0.8, ty: 0.1 + Math.random() * 0.8,
+    rRatio: 0.15 + (i % 4) * 0.02, phase: i * 0.9,
+    speed: 0.0014 + (i % 3) * 0.0003, colorIdx: i % 5
+  }));
+
+  setInterval(() => {
+    AMBIENT_BLOBS.forEach(blob => {
+      blob.tx = 0.08 + Math.random() * 0.84;
+      blob.ty = 0.08 + Math.random() * 0.84;
+      blob.colorIdx = Math.floor(Math.random() * 5);
+    });
+  }, 3500);
+
+  function latToMercatorY(lat) {
+    const rad = (lat * Math.PI) / 180;
+    return Math.log(Math.tan(Math.PI / 4 + rad / 2));
+  }
+
+  function projectCoord(lat, lon, width, height) {
+    const xMin = (BBOX.west * Math.PI) / 180;
+    const xMax = (BBOX.east * Math.PI) / 180;
+    const yMin = latToMercatorY(BBOX.south);
+    const yMax = latToMercatorY(BBOX.north);
+    const mapW = xMax - xMin, mapH = yMax - yMin;
+    const scale = Math.max(width / mapW, height / mapH);
+    const offsetX = (width - mapW * scale) / 2;
+    const offsetY = (height - mapH * scale) / 2;
+    return [((lon * Math.PI) / 180 - xMin) * scale + offsetX, (yMax - latToMercatorY(lat)) * scale + offsetY];
+  }
+
+  function buildMapMask(w, h, dpr, isDark) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const mCtx = c.getContext('2d');
+    mCtx.scale(dpr, dpr);
+
+    const scaleW = w < 768 ? 1.2 : 1.0;
+    const baseStyles = {
+      minor:     { stroke: isDark ? 'rgba(30, 41, 59, 0.42)'  : 'rgba(203, 213, 225, 0.42)', width: 0.95 * scaleW },
+      secondary: { stroke: isDark ? 'rgba(51, 65, 85, 0.52)'  : 'rgba(148, 163, 184, 0.52)', width: 1.45 * scaleW },
+      primary:   { stroke: isDark ? 'rgba(71, 85, 105, 0.62)' : 'rgba(100, 116, 139, 0.58)', width: 2.10 * scaleW },
+      water:     { stroke: isDark ? 'rgba(30, 41, 59, 0.52)'  : 'rgba(148, 163, 184, 0.52)', width: 2.50 * scaleW },
+      rail:      { stroke: isDark ? 'rgba(51, 65, 85, 0.52)'  : 'rgba(148, 163, 184, 0.52)', width: 1.45 * scaleW, dash: [5, 4] }
+    };
+
+    ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
+      const st = baseStyles[layer];
+      mCtx.beginPath();
+      mCtx.strokeStyle = st.stroke;
+      mCtx.lineWidth = st.width;
+      mCtx.setLineDash(st.dash || []);
+      (malangRoads[layer] || []).forEach(coords => {
+        for (let i = 0; i < coords.length; i++) {
+          const [x, y] = projectCoord(coords[i][0], coords[i][1], w, h);
+          if (i === 0) mCtx.moveTo(x, y);
+          else mCtx.lineTo(x, y);
+        }
+      });
+      mCtx.stroke();
+    });
+    mCtx.setLineDash([]);
+    mapMaskCanvas = c;
+    mapMaskSize = { w, h, dark: isDark };
+  }
+
+  const baseGlowCanvas = document.createElement('canvas');
+  const hoverGlowCanvas = document.createElement('canvas');
+
+  function renderAnimatedMalangMap(now) {
+    now = now || performance.now();
+    try {
+      const canvas = document.getElementById('malang-canvas');
+      if (!canvas || !malangRoads) {
+        requestAnimationFrame(renderAnimatedMalangMap);
+        return;
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 768;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const isDark = document.documentElement.classList.contains('dark');
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        baseGlowCanvas.width = targetW;
+        baseGlowCanvas.height = targetH;
+        hoverGlowCanvas.width = targetW;
+        hoverGlowCanvas.height = targetH;
+      }
+
+      if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
+        buildMapMask(w, h, dpr, isDark);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
+
+      const bgRGB = isDark ? [11, 17, 32] : [255, 255, 255];
+      const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
+
+      const bCtx = baseGlowCanvas.getContext('2d');
+      bCtx.save();
+      bCtx.scale(dpr, dpr);
+      bCtx.globalCompositeOperation = 'source-over';
+      bCtx.clearRect(0, 0, w, h);
+
+      const maxBaseAlpha = isDark ? (isMobile ? 0.45 : 0.55) : (isMobile ? 0.32 : 0.42);
+
+      AMBIENT_BLOBS.forEach(blob => {
+        blob.x += (blob.tx - blob.x) * 0.015;
+        blob.y += (blob.ty - blob.y) * 0.015;
+        const wave = (Math.sin(now * blob.speed + blob.phase) + 1) / 2;
+        const targetRGB = palette[blob.colorIdx % palette.length];
+        const r = Math.round(bgRGB[0] + (targetRGB[0] - bgRGB[0]) * wave);
+        const g = Math.round(bgRGB[1] + (targetRGB[1] - bgRGB[1]) * wave);
+        const b = Math.round(bgRGB[2] + (targetRGB[2] - bgRGB[2]) * wave);
+        const cx = blob.x * w, cy = blob.y * h;
+        const radius = isMobile ? Math.max(w, h) * 0.24 : Math.max(w, h) * blob.rRatio;
+        const alpha = wave * maxBaseAlpha;
+
+        const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.6).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        bCtx.fillStyle = grad;
+        bCtx.fillRect(0, 0, w, h);
+      });
+
+      bCtx.globalCompositeOperation = 'destination-in';
+      bCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
+      bCtx.restore();
+      ctx.drawImage(baseGlowCanvas, 0, 0, w, h);
+
+      const targetHover = mousePos.active ? 1 : 0;
+      hoverIntensity += (targetHover - hoverIntensity) * 0.08;
+
+      if (hoverIntensity > 0.005 && mousePos.x > 0) {
+        const hCtx = hoverGlowCanvas.getContext('2d');
+        hCtx.save();
+        hCtx.scale(dpr, dpr);
+        hCtx.globalCompositeOperation = 'source-over';
+        hCtx.clearRect(0, 0, w, h);
+
+        const magentaRGB = isDark ? [190, 24, 93] : [244, 114, 182];
+        const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
+        const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
+        const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
+        const hoverRadius = isMobile ? Math.min(w, h) * 0.28 : Math.max(w, h) * 0.14;
+        const hAlpha = hoverIntensity * (isDark ? 0.68 : 0.42);
+
+        const hGrad = hCtx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hoverRadius);
+        hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
+        hGrad.addColorStop(0.55, `rgba(${hr}, ${hg}, ${hb}, ${(hAlpha * 0.6).toFixed(3)})`);
+        hGrad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, 0)`);
+        hCtx.fillStyle = hGrad;
+        hCtx.fillRect(0, 0, w, h);
+
+        hCtx.globalCompositeOperation = 'destination-in';
+        hCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
+        hCtx.restore();
+        ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
+      }
+
+      MALANG_NODES.forEach((node, idx) => {
+        const [x, y] = projectCoord(node.lat, node.lon, w, h);
+        const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
+        const pulse = (Math.sin(now * blinkSpeed + idx * 1.37) + 1) / 2;
+        const easePulse = pulse * pulse * (3 - 2 * pulse);
+        const activeColor = isDark ? '#EC4899' : '#F472B6';
+        const haloHex = Math.round(5 + easePulse * 35).toString(16).padStart(2, '0');
+        const coreHex = Math.round(24 + easePulse * 176).toString(16).padStart(2, '0');
+
+        ctx.beginPath();
+        ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
+        ctx.fillStyle = activeColor + haloHex;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(x, y, node.r * (0.65 + easePulse * 0.35), 0, Math.PI * 2);
+        ctx.fillStyle = activeColor + coreHex;
+        ctx.fill();
+      });
+
+      ctx.restore();
+    } catch (e) {}
+    requestAnimationFrame(renderAnimatedMalangMap);
+  }
+
+  function buildFallbackMalangGrid() {
+    const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+    const steps = 16;
+    const latStep = (BBOX.north - BBOX.south) / steps;
+    const lonStep = (BBOX.east - BBOX.west) / steps;
+    for (let i = 0; i <= steps; i++) {
+      const lat = BBOX.south + i * latStep;
+      const lon = BBOX.west + i * lonStep;
+      const target = i % 4 === 0 ? parsed.primary : (i % 2 === 0 ? parsed.secondary : parsed.minor);
+      target.push([[lat, BBOX.west], [lat + latStep * 0.15, BBOX.east]]);
+      target.push([[BBOX.south, lon], [BBOX.north, lon + lonStep * 0.15]]);
+    }
+    return parsed;
+  }
+
+  async function initGreaterMalangMap() {
+    malangRoads = buildFallbackMalangGrid();
+    requestAnimationFrame(renderAnimatedMalangMap);
+
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsedCache = JSON.parse(cached);
+        if (parsedCache && ((parsedCache.primary && parsedCache.primary.length) || (parsedCache.minor && parsedCache.minor.length))) {
+          malangRoads = parsedCache;
+          mapMaskCanvas = null;
+          return;
+        }
+      }
+    } catch (e) {}
+
+    const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
+    const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+        (data.elements || []).forEach(el => {
+          if (!el.geometry || el.geometry.length < 2) return;
+          const pts = el.geometry.filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0).map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
+          const t = el.tags || {};
+          if (t.waterway) parsed.water.push(pts);
+          else if (t.railway) parsed.rail.push(pts);
+          else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
+          else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
+          else parsed.minor.push(pts);
+        });
+        if (parsed.primary.length || parsed.minor.length) {
+          malangRoads = parsed;
+          mapMaskCanvas = null;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
+          return;
+        }
+      } catch (err) {}
+    }
+  }
+
+  window.addEventListener('mousemove', e => {
+    const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
+    mousePos.x = e.clientX; mousePos.y = e.clientY; mousePos.active = !overContent;
+  });
+  window.addEventListener('mouseleave', () => { mousePos.active = false; });
+  window.addEventListener('touchstart', e => {
+    const touch = e.touches[0];
+    const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
+    mousePos.x = touch.clientX; mousePos.y = touch.clientY; mousePos.active = !overContent;
+  }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    const touch = e.touches[0];
+    mousePos.x = touch.clientX; mousePos.y = touch.clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', () => { mousePos.active = false; });
+
+  initGreaterMalangMap();
+})();
 </script>
 </body>
 </html>
