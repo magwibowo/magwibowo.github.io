@@ -138,7 +138,6 @@ section{scroll-margin-top:6rem}
 <div id="slides" class="flex h-full transition-transform duration-500"></div>
 <div class="pointer-events-none absolute inset-0 bg-black/35 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(0,0,0,0.65)_100%)]"></div>
 <div id="hero-cap" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6 sm:px-14 transition-opacity duration-300">
-  <img id="hero-svg" src="" alt="Welcome to my Portofolio - M. Agung Wibowo" class="hidden w-[82%] sm:w-[68%] md:w-[58%] max-w-3xl max-h-[65%] object-contain drop-shadow-[0_6px_20px_rgba(0,0,0,0.55)]">
   <p id="hero-title" class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-md"></p>
   <p id="hero-sub" class="mt-2 text-xs sm:text-base md:text-lg font-medium text-white/90 drop-shadow"></p>
 </div>
@@ -906,13 +905,13 @@ const LICENSES=[
 ['Junior Graphic Designer (Vocational School Graduate Academy)','Digital Talent Scholarship','2022','74100 2166 16798 2022','','assets/lisensi-graphic-designer.jpg']];
 
 const SLIDES = [
-  { img: 'assets/foto-1.jpg', svg: 'assets/welcome-title.svg' },
+  { img: 'assets/foto-1.jpg', title: 'Designing intuitive interfaces, Engineering scalable solutions' },
   { img: 'assets/foto-2.jpeg', cap: 'Pelaksanaan Magang di PT KAI' },
   { img: 'assets/foto-3.jpg', cap: 'Ketua Pelaksana Festival Multimedia dan Teknik Komputer' },
   { img: 'assets/foto-4.jpeg', cap: 'Kegiatan Kelas di Polinema' },
   { img: 'assets/foto-5.jpeg', cap: 'Mentor UI/UX di Google Developer Group on Campus Polsri' }
 ];
-
+  
 const chip=(t,cls='bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700')=>`<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
 const tone=n=>n%2?['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800']:['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
 const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
@@ -1008,35 +1007,23 @@ function goSlide(n){
   si=(n+SLIDES.length)%SLIDES.length;
   const cur=SLIDES[si];
   $('#slides').style.transform=`translateX(-${si*100}%)`;
-
-  if(cur.svg){
-    $('#hero-svg').src=cur.svg;
-    $('#hero-svg').alt=cur.alt||'Welcome to my Portofolio';
-    $('#hero-svg').classList.remove('hidden');
-    $('#hero-title').classList.add('hidden');
-    $('#hero-sub').classList.add('hidden');
-    $('#hero-cap').classList.remove('opacity-0');
-    $('#cap').classList.add('hidden');
-  }else if(cur.title){
-    $('#hero-svg').classList.add('hidden');
-    $('#hero-title').classList.remove('hidden');
-    $('#hero-sub').classList.remove('hidden');
+  if(cur.title){
     $('#hero-title').textContent=cur.title;
     $('#hero-sub').textContent=cur.sub||'';
+    $('#hero-sub').classList.toggle('hidden',!cur.sub);
     $('#hero-cap').classList.remove('opacity-0');
     $('#cap').classList.add('hidden');
   }else{
     $('#hero-cap').classList.add('opacity-0');
-    $('#hero-svg').classList.add('hidden');
     $('#cap').classList.toggle('hidden',!cur.cap);
     $('#cap').textContent=cur.cap||'';
   }
-
   document.querySelectorAll('.dot').forEach((d,i)=>{
     d.classList.toggle('opacity-100',i===si);
     d.classList.toggle('opacity-50',i!==si);
   });
 }
+  
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function play(){clearInterval(st);if(!reduceMotion)st=setInterval(()=>goSlide(si+1),5000)}
 $('#s-prev').onclick=()=>{goSlide(si-1);play()};
