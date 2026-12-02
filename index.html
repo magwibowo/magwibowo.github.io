@@ -38,11 +38,6 @@ if(localStorage.theme==='dark'||(!('theme' in localStorage)&&window.matchMedia('
   --text-main: #1E293B;
   --card-bg: rgba(255, 255, 255, 0.86);
   --card-border: #E2E8F0;
-  --map-grid: #CBD5E1;
-  --map-road: #94A3B8;
-  --map-node-bg: #F8FAFC;
-  --glow-teal: rgba(20, 167, 160, 0.16);
-  --glow-pink: rgba(247, 107, 138, 0.13);
 }
 
 html.dark {
@@ -50,11 +45,6 @@ html.dark {
   --text-main: #F1F5F9;
   --card-bg: rgba(15, 23, 42, 0.82);
   --card-border: #1E293B;
-  --map-grid: #1E293B;
-  --map-road: #334155;
-  --map-node-bg: #0B1120;
-  --glow-teal: rgba(20, 167, 160, 0.22);
-  --glow-pink: rgba(247, 107, 138, 0.18);
 }
 
 body {
@@ -73,6 +63,7 @@ body {
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
+/* Bingkai Foto Profil dengan Zoom Bounce Halus */
 .profile-luma-box {
   transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
@@ -89,24 +80,19 @@ body {
   filter: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.55));
 }
 
-/* Latar Belakang Peta Jaringan Jalan Greater Malang + Titik Gradasi */
+/* Background Peta Jaringan Jalan Greater Malang */
 .malang-map-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--bg-page);
-    background-image:
-      radial-gradient(circle at 16% 20%, var(--glow-teal) 0%, transparent 42%),
-      radial-gradient(circle at 84% 22%, var(--glow-pink) 0%, transparent 40%),
-      radial-gradient(circle at 20% 82%, var(--glow-pink) 0%, transparent 44%),
-      radial-gradient(circle at 82% 80%, var(--glow-teal) 0%, transparent 44%);
-    transition: background-color 0.3s ease;
-  }
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg-page);
+  transition: background-color 0.3s ease;
+}
 
 #malang-canvas {
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 25%, rgba(0,0,0,0.9) 100%);
-  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 25%, rgba(0,0,0,0.9) 100%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 35%, rgba(0,0,0,1) 100%);
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 35%, rgba(0,0,0,1) 100%);
 }
 
 .tg{background:linear-gradient(135deg,#14A7A0,#0D9488)}
@@ -120,24 +106,18 @@ section{scroll-margin-top:6rem}
 <body class="min-h-screen">
 
 <!-- BACKGROUND GREATER MALANG STREETMAP NETWORK PATTERN -->
-<!-- BACKGROUND GREATER MALANG STREETMAP NETWORK PATTERN (KOMPLEKS) -->
 <div class="malang-map-bg" aria-hidden="true">
   <canvas id="malang-canvas" class="w-full h-full block"></canvas>
 </div>
 
 <div id="toast" class="fixed top-5 right-5 z-[60] -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold"></div>
 
+<!-- NAVBAR SEMI-TRANSPARAN DENGAN LOGO SUNGGUHAN -->
 <header class="sticky top-0 z-40 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200/40 dark:border-slate-800/40 transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
     <a href="#hero" class="flex items-center gap-3 group">
-      <img src="assets/nav-logo.svg" 
-           alt="Logo M. Agung Wibowo" 
-           class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
-      <div>
-        <span class="font-extrabold text-sm block leading-tight text-slate-900 dark:text-white">
-          M. Agung Wibowo, A.Md.T., S.Tr.Kom.
-        </span>
-      </div>
+      <img src="assets/nav-logo.png" alt="Logo M. Agung Wibowo" class="w-10 h-10 rounded-xl object-contain transition-transform duration-300 group-hover:scale-105">
+      <div><span class="font-extrabold text-sm block leading-tight text-slate-900 dark:text-white">M. Agung Wibowo, A.Md.T., S.Tr.Kom.</span></div>
     </a>
 
     <!-- Kapsul NAV bersih tanpa background maupun outline -->
@@ -368,20 +348,73 @@ $('#theme-toggle').onclick=()=>{
   localStorage.theme=isDark?'dark':'light';
 };
 
+/* =====================================================================
+   RENDERER PETA GREATER MALANG (MULTI-LAYER SMOOTH RADIAL GRADIENT)
+   - Layer 1 (Dasar): Posisi radial gradient mengalir mulus (smooth lerp, tidak melompat)
+     ke koordinat acak baru, bertransisi dari warna background -> warna elemen (Teal/Cyan/Emerald).
+   - Layer 2 (Hover Top Layer): Muncul di atas Layer 1 saat hover, bertransisi mulus
+     dari warna background -> Magenta, di-clipping di dalam jaringan peta.
+   - Mendukung penuh Light Mode & Dark Mode.
+   ===================================================================== */
+/* =====================================================================
+   RENDERER PETA GREATER MALANG (MERCATOR + CLIPPING MASK + HOVER MAGENTA)
+   ===================================================================== */
 const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.705 };
 const CACHE_KEY = 'greater_malang_osm_v1';
 let malangRoads = null;
+let mapMaskCanvas = null;
+let mapMaskSize = { w: 0, h: 0, dark: null };
+let mousePos = { x: -9999, y: -9999, active: false };
+let hoverIntensity = 0;
 
-// Koordinat landmark penting di Greater Malang untuk titik node gradasi
+// Koordinat landmark penting di Greater Malang
 const MALANG_NODES = [
-  { lat: -7.9771, lon: 112.6340, color: '#14A7A0', r: 5 },   // Bundaran Tugu Malang
-  { lat: -7.9465, lon: 112.6156, color: '#14A7A0', r: 4.5 }, // Polinema / Soekarno-Hatta
-  { lat: -7.9666, lon: 112.6256, color: '#F76B8A', r: 4 },   // Simpang Balapan / Ijen
-  { lat: -7.9826, lon: 112.6308, color: '#14A7A0', r: 4 },   // Alun-Alun Merdeka
-  { lat: -7.9355, lon: 112.6585, color: '#F76B8A', r: 4 },   // Exit Tol Singosari / Pakis
-  { lat: -7.9735, lon: 112.6625, color: '#14A7A0', r: 4 },   // Sawojajar / Madyopuro
-  { lat: -8.0150, lon: 112.6285, color: '#F76B8A', r: 4 }    // Simpang Gadang
+  { lat: -7.9771, lon: 112.6340, color: '#0F766E', r: 4.5 }, // Bundaran Tugu Malang
+  { lat: -7.9465, lon: 112.6156, color: '#0F766E', r: 4 },   // Polinema / Soekarno-Hatta
+  { lat: -7.9666, lon: 112.6256, color: '#9D174D', r: 3.5 }, // Simpang Balapan / Ijen
+  { lat: -7.9826, lon: 112.6308, color: '#0F766E', r: 3.5 }, // Alun-Alun Merdeka
+  { lat: -7.9355, lon: 112.6585, color: '#9D174D', r: 3.5 }, // Exit Tol Singosari / Pakis
+  { lat: -7.9735, lon: 112.6625, color: '#0F766E', r: 3.5 }, // Sawojajar / Madyopuro
+  { lat: -8.0150, lon: 112.6285, color: '#9D174D', r: 3.5 }  // Simpang Gadang
 ];
+
+// Palet warna gelap/kalem agar teks di atasnya tetap kontras terbaca
+const ELEMENT_PALETTE = {
+  light: [
+    [94, 234, 212],  // Soft Mint Teal (#5EEAD4)
+    [45, 212, 191],  // Soft Teal (#2DD4BF)
+    [103, 232, 249], // Soft Cyan (#67E8F9)
+    [110, 231, 183], // Soft Emerald (#6EE7B7)
+    [125, 211, 252]  // Soft Sky (#7DD3FC)
+  ],
+  dark: [
+    [13, 148, 136],  // Muted Teal
+    [15, 118, 110],  // Deep Teal
+    [8, 145, 178],   // Muted Cyan
+    [5, 150, 105],   // Muted Emerald
+    [2, 132, 199]    // Muted Sky
+  ]
+};
+
+// 10 spot gradient beradius kecil yang meluncur mulus secara acak
+const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
+  x: 0.1 + Math.random() * 0.8,
+  y: 0.1 + Math.random() * 0.8,
+  tx: 0.1 + Math.random() * 0.8,
+  ty: 0.1 + Math.random() * 0.8,
+  rRatio: 0.14 + (i % 4) * 0.02,
+  phase: i * 0.9,
+  speed: 0.0014 + (i % 3) * 0.0003,
+  colorIdx: i % 5
+}));
+
+setInterval(() => {
+  AMBIENT_BLOBS.forEach(blob => {
+    blob.tx = 0.08 + Math.random() * 0.84;
+    blob.ty = 0.08 + Math.random() * 0.84;
+    blob.colorIdx = Math.floor(Math.random() * 5);
+  });
+}, 3500);
 
 function latToMercatorY(lat) {
   const rad = (lat * Math.PI) / 180;
@@ -397,10 +430,7 @@ function projectCoord(lat, lon, width, height) {
   const mapW = xMax - xMin;
   const mapH = yMax - yMin;
 
-  // Gunakan satu skala seragam (Math.max = mode cover agar penuh & tidak terdistorsi)
   const scale = Math.max(width / mapW, height / mapH);
-
-  // Tengahkan peta di layar
   const offsetX = (width - mapW * scale) / 2;
   const offsetY = (height - mapH * scale) / 2;
 
@@ -409,78 +439,184 @@ function projectCoord(lat, lon, width, height) {
   return [x, y];
 }
 
-function drawMalangMap() {
+function buildMapMask(w, h, dpr, isDark) {
+  const c = document.createElement('canvas');
+  c.width = w * dpr;
+  c.height = h * dpr;
+  const mCtx = c.getContext('2d');
+  mCtx.scale(dpr, dpr);
+
+  const baseStyles = {
+    minor:     { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 0.95 },
+    secondary: { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 1.45 },
+    primary:   { stroke: isDark ? 'rgba(11, 17, 32, 0.95)' : 'rgba(248, 250, 252, 0.95)', width: 2.1 },
+    water:     { stroke: isDark ? 'rgba(30, 41, 59, 0.95)'  : 'rgba(200, 200, 200, 0.95)', width: 2.5 },
+    rail:      { stroke: isDark ? 'rgba(11, 17, 32, 0.95)'  : 'rgba(248, 250, 252, 0.95)', width: 1.45, dash: [5, 4] }
+  };
+
+
+  ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
+    const st = baseStyles[layer];
+    mCtx.beginPath();
+    mCtx.strokeStyle = st.stroke;
+    mCtx.lineWidth = st.width;
+    mCtx.setLineDash(st.dash || []);
+
+    (malangRoads[layer] || []).forEach(coords => {
+      for (let i = 0; i < coords.length; i++) {
+        const [x, y] = projectCoord(coords[i][0], coords[i][1], w, h);
+        if (i === 0) mCtx.moveTo(x, y);
+        else mCtx.lineTo(x, y);
+      }
+    });
+    mCtx.stroke();
+  });
+  mCtx.setLineDash([]);
+
+  mapMaskCanvas = c;
+  mapMaskSize = { w, h, dark: isDark };
+}
+
+const baseGlowCanvas = document.createElement('canvas');
+const hoverGlowCanvas = document.createElement('canvas');
+
+function renderAnimatedMalangMap(now = performance.now()) {
   const canvas = document.getElementById('malang-canvas');
-  if (!canvas || !malangRoads) return;
+  if (!canvas || !malangRoads) {
+    requestAnimationFrame(renderAnimatedMalangMap);
+    return;
+  }
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth;
   const h = window.innerHeight;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  const isDark = document.documentElement.classList.contains('dark');
+
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+  }
+
+  if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
+    buildMapMask(w, h, dpr, isDark);
+  }
 
   const ctx = canvas.getContext('2d');
+  ctx.save();
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, w, h);
 
-  const isDark = document.documentElement.classList.contains('dark');
+  // 0. Gambar peta dasar
+  ctx.drawImage(mapMaskCanvas, 0, 0, w, h);
 
-  // Skema warna jalan berdasarkan hierarki OSM (Arteri, Kolektor, Lokal, Sungai, Rel)
- const styles = {
-    water:    { stroke: isDark ? 'rgba(20, 167, 160, 0.22)' : 'rgba(20, 167, 160, 0.22)', width: 2 },
-    rail:     { stroke: isDark ? 'rgba(247, 107, 138, 0.22)' : 'rgba(247, 107, 138, 0.35)', width: 1.1, dash: [4, 4] },
-    minor:    { stroke: isDark ? 'rgba(51, 65, 85, 0.25)' : 'rgba(203, 213, 225, 0.40)', width: 0.6 },
-    secondary:{ stroke: isDark ? 'rgba(71, 85, 105, 0.38)' : 'rgba(148, 163, 184, 0.40)', width: 1.1 },
-    primary:  { stroke: isDark ? 'rgba(100, 116, 139, 0.50)' : 'rgba(100, 116, 139, 0.50)', width: 1.7 }
-  };
-  
-  // Gambar berurutan dari jalan kecil hingga jalan utama agar persimpangan rapi
-  ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
-    const st = styles[layer];
-    ctx.beginPath();
-    ctx.strokeStyle = st.stroke;
-    ctx.lineWidth = st.width;
-    ctx.setLineDash(st.dash || []);
+  const bgRGB = isDark ? [11, 17, 32] : [248, 250, 252];
+  const palette = isDark ? ELEMENT_PALETTE.dark : ELEMENT_PALETTE.light;
 
-    malangRoads[layer].forEach(coords => {
-      for (let i = 0; i < coords.length; i++) {
-        const [x, y] = projectCoord(coords[i][0], coords[i][1], w, h);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-    });
-    ctx.stroke();
+  // 1. Layer Animasi Dasar (spot kecil & kalem)
+  baseGlowCanvas.width = w * dpr;
+  baseGlowCanvas.height = h * dpr;
+  const bCtx = baseGlowCanvas.getContext('2d');
+  bCtx.scale(dpr, dpr);
+  bCtx.globalCompositeOperation = 'source-over';
+
+  const maxBaseAlpha = isDark ? 0.55 : 0.50;
+
+  AMBIENT_BLOBS.forEach(blob => {
+    blob.x += (blob.tx - blob.x) * 0.015;
+    blob.y += (blob.ty - blob.y) * 0.015;
+
+    const wave = (Math.sin(now * blob.speed + blob.phase) + 1) / 2;
+    const targetRGB = palette[blob.colorIdx % palette.length];
+
+    const r = Math.round(bgRGB[0] + (targetRGB[0] - bgRGB[0]) * wave);
+    const g = Math.round(bgRGB[1] + (targetRGB[1] - bgRGB[1]) * wave);
+    const b = Math.round(bgRGB[2] + (targetRGB[2] - bgRGB[2]) * wave);
+
+    const cx = blob.x * w;
+    const cy = blob.y * h;
+    const radius = Math.max(w, h) * blob.rRatio;
+    const alpha = wave * maxBaseAlpha;
+
+    const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`);
+    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(alpha * 0.6).toFixed(3)})`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+    bCtx.fillStyle = grad;
+    bCtx.fillRect(0, 0, w, h);
   });
 
-  ctx.setLineDash([]);
+  bCtx.globalCompositeOperation = 'destination-in';
+  bCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
+  ctx.drawImage(baseGlowCanvas, 0, 0, w, h);
 
-  // Gambar titik node & ring cahaya di lokasi-lokasi utama Greater Malang
+  // 2. Layer Hover Magenta di atas Layer 1
+  const targetHover = mousePos.active ? 1 : 0;
+  hoverIntensity += (targetHover - hoverIntensity) * 0.08;
+
+  if (hoverIntensity > 0.005 && mousePos.x > 0) {
+    hoverGlowCanvas.width = w * dpr;
+    hoverGlowCanvas.height = h * dpr;
+    const hCtx = hoverGlowCanvas.getContext('2d');
+    hCtx.scale(dpr, dpr);
+
+    const magentaRGB = isDark ? [190, 24, 93] : [244, 114, 182];
+    const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
+    const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
+    const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
+
+    const hoverRadius = Math.max(w, h) * 0.14;
+    const maxHoverAlpha = isDark ? 0.68 : 0.46;
+    const hAlpha = hoverIntensity * maxHoverAlpha;
+
+    const hGrad = hCtx.createRadialGradient(
+      mousePos.x, mousePos.y, 0,
+      mousePos.x, mousePos.y, hoverRadius
+    );
+    hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
+    hGrad.addColorStop(0.55, `rgba(${hr}, ${hg}, ${hb}, ${(hAlpha * 0.6).toFixed(3)})`);
+    hGrad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, 0)`);
+
+    hCtx.fillStyle = hGrad;
+    hCtx.fillRect(0, 0, w, h);
+
+    hCtx.globalCompositeOperation = 'destination-in';
+    hCtx.drawImage(mapMaskCanvas, 0, 0, w, h);
+    ctx.drawImage(hoverGlowCanvas, 0, 0, w, h);
+  }
+
+  // 3. Titik Node Koordinat Greater Malang
   MALANG_NODES.forEach(node => {
     const [x, y] = projectCoord(node.lat, node.lon, w, h);
+    const activeColor = hoverIntensity > 0.45
+      ? (isDark ? '#BE185D' : '#9D174D')
+      : (isDark ? '#0D9488' : '#0F766E');
+
     ctx.beginPath();
-    ctx.arc(x, y, node.r * 2.6, 0, Math.PI * 2);
-    ctx.fillStyle = node.color + '26';
+    ctx.arc(x, y, node.r * 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = activeColor + '22';
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(x, y, node.r, 0, Math.PI * 2);
-    ctx.fillStyle = node.color;
+    ctx.arc(x, y, node.r * 0.85, 0, Math.PI * 2);
+    ctx.fillStyle = activeColor + 'AA';
     ctx.fill();
   });
+
+  ctx.restore();
+  requestAnimationFrame(renderAnimatedMalangMap);
 }
 
 async function initGreaterMalangMap() {
-  // 1. Cek cache browser dulu agar instan (0ms loading pada kunjungan berikutnya)
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
     try {
       malangRoads = JSON.parse(cached);
-      drawMalangMap();
+      requestAnimationFrame(renderAnimatedMalangMap);
       return;
     } catch (e) { localStorage.removeItem(CACHE_KEY); }
   }
 
-  // 2. Ambil data jaringan jalan asli, rel kereta, dan Sungai Brantas dari OpenStreetMap
   const query = `
     [out:json][timeout:25];
     (
@@ -502,7 +638,6 @@ async function initGreaterMalangMap() {
 
     data.elements.forEach(el => {
       if (!el.geometry || el.geometry.length < 2) return;
-      // Sederhanakan titik koordinat agar ringan disimpan & dirender
       const pts = el.geometry
         .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
         .map(g => [+g.lat.toFixed(5), +g.lon.toFixed(5)]);
@@ -517,28 +652,35 @@ async function initGreaterMalangMap() {
 
     malangRoads = parsed;
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (e) {}
-    drawMalangMap();
+    requestAnimationFrame(renderAnimatedMalangMap);
   } catch (err) {
     console.warn('Gagal memuat data Overpass OSM:', err);
   }
 }
 
-// Perbarui otomatis saat ukuran layar berubah atau tombol Light/Dark mode diklik
-window.addEventListener('resize', drawMalangMap);
-const oldToggle = $('#theme-toggle').onclick;
-$('#theme-toggle').onclick = () => {
-  oldToggle();
-  drawMalangMap();
-};
+window.addEventListener('mousemove', e => {
+  const overContent = e.target.closest('.clean-card, header, footer, #contact, #modal, #img-modal, a, button');
+  mousePos.x = e.clientX;
+  mousePos.y = e.clientY;
+  mousePos.active = !overContent;
+});
+
+window.addEventListener('mouseleave', () => {
+  mousePos.active = false;
+});
 
 initGreaterMalangMap();
 
+/* =====================================================================
+   DATA PORTOFOLIO & LOGIKA KOMPONEN UI
+   ===================================================================== */
 const NAV=[['hero','Beranda'],['about','Tentang'],['experience','Pengalaman'],['licenses','Lisensi'],['projects','Proyek'],['skills','Keahlian'],['certs','Sertifikasi'],['contact','Kontak']];
+
 const PROFILE_THEMES = [
-  { src: 'assets/foto-profil.png',           },
-  { src: 'assets/foto-profil-pixel.png',     },
-  { src: 'assets/foto-profil-anime.png',     },
-  { src: 'assets/foto-profil-rotoscope.png', },
+  { src: 'assets/foto-profil.png' },
+  { src: 'assets/foto-profil-pixel.png' },
+  { src: 'assets/foto-profil-anime.png' },
+  { src: 'assets/foto-profil-rotoscope.png' }
 ];
 
 (function initProfileLumaSVG() {
@@ -548,11 +690,9 @@ const PROFILE_THEMES = [
   const maskImg = $('#prof-mask-img');
   const nextImg = $('#prof-next-img');
   const lR = $('#luma-r'), lG = $('#luma-g'), lB = $('#luma-b');
-  const badge = $('#profile-badge');
 
   if (!box || !baseImg || !lumaSvg) return;
 
-  // Cek gambar mana saja yang benar-benar ada di folder assets/
   const validThemes = [];
   PROFILE_THEMES.forEach(item => {
     const tester = new Image();
@@ -570,24 +710,19 @@ const PROFILE_THEMES = [
     const target = validThemes[toIdx % validThemes.length];
     if (!target) return;
 
-    if (badge) badge.textContent = target.label;
-
-    // Pasang gambar tujuan ke layer mask & layer atas
     maskImg.setAttribute('href', target.src);
     nextImg.setAttribute('href', target.src);
     lumaSvg.style.opacity = '1';
 
     cancelAnimationFrame(animId);
     const start = performance.now();
-    const slope = 5.5; // Kelembutan tepi luma
+    const slope = 5.5;
 
     function step(now) {
       const t = Math.min((now - start) / duration, 1);
-      // Ease in-out
       const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-
-      // Intercept bergerak dari -slope (gelap total/tersembunyi) ke +1 (terang total/tampil penuh)
       const intercept = -slope + ease * (slope + 1);
+
       lR.setAttribute('slope', slope);
       lG.setAttribute('slope', slope);
       lB.setAttribute('slope', slope);
@@ -609,8 +744,6 @@ const PROFILE_THEMES = [
 
   box.addEventListener('mouseenter', () => {
     if (validThemes.length < 2) return;
-    if (badge) badge.classList.remove('opacity-0', 'translate-y-2');
-
     playLumaFade(currentIdx + 1);
     clearInterval(loopTimer);
     loopTimer = setInterval(() => {
@@ -620,7 +753,6 @@ const PROFILE_THEMES = [
 
   box.addEventListener('mouseleave', () => {
     clearInterval(loopTimer);
-    if (badge) badge.classList.add('opacity-0', 'translate-y-2');
     if (currentIdx !== 0) {
       playLumaFade(0, 550);
     }
@@ -635,6 +767,7 @@ const PROFILE_THEMES = [
 const EDU=[
 ['D4 Teknik Informatika','Politeknik Negeri Malang','2024-2026','IPK 3.54/4.00','Integrasi Network Attached Storage (NAS) pada Sistem Manajemen File Berbasis Laravel di PT Kereta Api Indonesia Daop 7 Madiun. Mencakup aplikasi web, integrasi penyimpanan jaringan via SMB/CIFS, dan pengelolaan file di jaringan internal perusahaan.'],
 ['D3 Teknik Komputer','Politeknik Negeri Sriwijaya','2020-2023','IPK 3.47/4.00','Rancang Bangun Alat Pendeteksi Kebisingan dan Pemberi Peringatan Berbasis IoT pada Perpustakaan. Mencakup perancangan hardware, perakitan rangkaian, pemrograman ESP8266, dan integrasi Blynk.']];
+
 const SKILLS=[
 ['code-2','Software Development',['PHP','Laravel','JavaScript','Next.js','Node.js','Express','Dart','Python','HTML & CSS','Leaflet.js']],
 ['database','Database Management',['MySQL','PostgreSQL','PostGIS','SQL']],
@@ -642,6 +775,7 @@ const SKILLS=[
 ['cpu','Internet of Things',['ESP32','ESP8266','Blynk','Hardware Assembly','Microcontroller Programming']],
 ['palette','UI/UX & Creative Design',['Figma','UI/UX Design','Adobe Illustrator','Affinity','CorelDRAW','Adobe Photoshop','Photography']],
 ['git-branch','Development Tools',['Git','GitHub','Docker','Jest + Supertest']]];
+
 const CATS={web:'Web & Software',iot:'IoT & Hardware',design:'Desain'};
 const P=[
 {s:'proyek-geo-report',c:'web',i:'map-pin',t:'Geo-Report',y:'2026',r:'Developer & Spatial Engineer',d:['Aplikasi web yang memungkinkan warga melaporkan masalah kota (jalan berlubang, lampu jalan mati, sampah menumpuk, drainase tersumbat, dll.) dengan menandai lokasi di peta atau memakai GPS perangkat.','Setiap laporan menyimpan koordinat, kategori, deskripsi, dan foto. Admin dapat mengubah status laporan, menggambar zona rawan berbentuk poligon, dan melihat statistik laporan.'],k:['Pelaporan berbasis peta: klik peta atau tombol "Gunakan Lokasi Saya" (GPS), alamat terisi otomatis lewat reverse geocoding, upload foto opsional','Pencarian spasial: filter radius, N laporan terdekat (KNN), filter kategori, dan heatmap kepadatan','Zona rawan: area poligon digambar langsung di peta, laporan di dalam zona otomatis ditandai','Dashboard statistik (jumlah laporan per kategori dan status) dalam bentuk modal','Panel admin dengan login JWT: ubah status, hapus laporan, dan CRUD zona','Riwayat "Laporan Saya" per perangkat, dark mode, tampilan responsif, dan PWA yang bisa diinstal'],tech:['PostgreSQL','PostGIS','Node.js','Express','REST API','GeoJSON','JWT + bcrypt','Leaflet.js','Leaflet.markercluster','Leaflet.heat','Leaflet.draw','LocationIQ','OpenStreetMap','Jest + Supertest','Docker','Git/GitHub']},
@@ -656,6 +790,7 @@ const P=[
 {s:'proyek-social-on-stage',c:'design',i:'palette',t:'Social on Stage Instagram Carousel Design',y:'2020',r:'Graphic Designer',o:'Fakultas Hukum Universitas Lampung',d:['Desain feed Instagram berbentuk carousel sebagai materi publikasi sebelum acara Social on Stage Fakultas Hukum Universitas Lampung(@sos.fhunila).','Proyek ini menunjukkan pengalaman dalam desain grafis, publikasi digital, dan komunikasi visual untuk kebutuhan acara.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
 {s:'proyek-feeds-hmj-tekkom',c:'design',i:'image',t:'HMJ Teknik Komputer Polsri Instagram Feeds & Stories ',y:'2021-2022',r:'Graphic Designer',o:'HMJ Teknik Komputer Politeknik Negeri Sriwijaya (@hmjteknikkomputer)',d:['Desain feeds carousel Instagram untuk akun @hmjteknikkomputer sebagai materi publikasi himpunan mahasiswa.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']},
 {s:'proyek-feeds-osis-sman5',c:'design',i:'image',t:'OSIS SMAN 5 Palembang Instagram Feeds & Stories',y:'2018-2019',r:'Graphic Designer',o:'OSIS SMA Negeri 5 Palembang (@smanleestagram)',d:['Desain feeds carousel Instagram untuk akun @smanleestagram sebagai materi publikasi OSIS.'],k:[],tech:['Graphic Design','Social Media Design','Visual Communication']}];
+
 const ORGS=[
 ['HMJ Teknik Komputer Polsri','Ketua Media dan Informasi (Medinfo)','2021-2023','Terlibat dalam kegiatan organisasi di bidang media informasi dan publikasi.'],
 ['Google Developer Group on Campus Polsri','Core Team Mentor UI/UX','2022-2023','Mentor UI/UX di komunitas pengembang kampus: desain antarmuka, pengalaman pengguna, dan berbagi pengetahuan.'],
@@ -663,6 +798,7 @@ const ORGS=[
 ['Penerapan Iptek Pengembangan Kewilayahan POLSRI','Anggota Publikasi dan Dokumentasi','2022','Publikasi dan dokumentasi kegiatan Kampung Eduwisata Teluk Perepat, Ogan Ilir.'],
 ['OSIS SMA Negeri 5 Palembang','Anggota Bidang IT','2018-2019','Anggota bidang IT organisasi siswa.'],
 ['Rohis SMA Negeri 5 Palembang','Anggota Pengelolaan Infaq','2017-2019','Anggota bidang pengelolaan infaq.']];
+
 const CERTS=[
 ['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
 ['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]];
@@ -680,12 +816,14 @@ const SLIDES=[
   {img:'assets/foto-4.jpeg',cap:'Kegiatan Kelas di Polinema'},
   {img:'assets/foto-5.jpeg',cap:'Mentor UI/UX di Google Developer Group on Campus Polsri'}
 ];
+
 const chip=(t,cls='bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700')=>`<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${cls}">${t}</span>`;
 const tone=n=>n%2?['pg','text-pink-600 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 border-pink-100 dark:border-pink-800']:['tg','text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border-teal-100 dark:border-teal-800'];
 const banner=(p,n,h)=>`<div class="relative ${tone(n)[0]} ${h} flex items-center justify-center text-white/90"><i data-lucide="${p.i}" class="w-12 h-12"></i><img src="img/${p.s}.jpg" alt="Pratinjau ${p.t}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>`;
 
+/* Render Navigasi Bersih Tanpa Background pada Item */
 $('#nav').innerHTML = NAV.map(([id, l]) =>
-  `<a href="#${id}" class="px-4 py-2 rounded-full text-slate-900/50 dark:text-white/40 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-white/50 dark:hover:bg-white/10 transition">${l}</a>`
+  `<a href="#${id}" class="px-4 py-2 text-slate-800/80 dark:text-slate-200/80 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">${l}</a>`
 ).join('');
 $('#menu').innerHTML=NAV.map(([id,l])=>`<a href="#${id}" class="block px-3 py-2 rounded-lg font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">${l}</a>`).join('');
 $('#menu-btn').onclick=()=>$('#menu').classList.toggle('hidden');
