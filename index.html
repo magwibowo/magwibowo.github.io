@@ -111,7 +111,7 @@ section { scroll-margin-top: 6rem; }
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
     <a href="#hero" class="flex items-center gap-3 group">
       <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-        <img src="assets/nav-logo.svg" alt="Logo M. Agung Wibowo" class="w-full h-full object-contain" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/logo.png';}else{this.outerHTML='<div class=\'w-full h-full tg text-white font-extrabold text-sm flex items-center justify-center\'>AW</div>';}">
+        <img src="assets/nav-logo.png" alt="Logo M. Agung Wibowo" class="w-full h-full object-contain" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/logo.png';}else{this.outerHTML='<div class=\'w-full h-full tg text-white font-extrabold text-sm flex items-center justify-center\'>AW</div>';}">
       </div>
       <div><span class="font-extrabold text-sm block leading-tight text-slate-900 dark:text-white">M. Agung Wibowo, A.Md.T., S.Tr.Kom.</span></div>
     </a>
@@ -564,10 +564,12 @@ goSlide(0); play();
 })();
 
 /* =====================================================================
-   GREATER MALANG STREETMAP NETWORK (STATIC LOCAL OSM + FALLBACK)
+   GREATER MALANG STREETMAP NETWORK (SINGLE-FILE HTML + INDEXEDDB CACHE)
    ===================================================================== */
 const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
-const LOCAL_MAP_URL = 'assets/malang-roads.json';
+const IDB_NAME = 'MalangMapDB';
+const IDB_STORE = 'roads';
+const IDB_KEY = 'greater_malang_osm_v1';
 
 let malangRoads = null;
 let mapMaskCanvas = null;
@@ -827,32 +829,59 @@ function renderAnimatedMalangMap(now) {
   requestAnimationFrame(renderAnimatedMalangMap);
 }
 
+/* IndexedDB Helpers (bebas dari batas 5MB localStorage) */
+function idbGet(key) {
+  return new Promise(resolve => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+      req.onsuccess = () => {
+        const tx = req.result.transaction(IDB_STORE, 'readonly');
+        const getReq = tx.objectStore(IDB_STORE).get(key);
+        getReq.onsuccess = () => resolve(getReq.result || null);
+        getReq.onerror = () => resolve(null);
+      };
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+function idbSet(key, val) {
+  try {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => {
+      const tx = req.result.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+    };
+  } catch (e) {}
+}
+
 async function initGreaterMalangMap() {
   requestAnimationFrame(renderAnimatedMalangMap);
 
-  // 1. Prioritas utama: Muat file JSON statis lokal (instan < 100ms di GitHub Pages)
-  try {
-    const res = await fetch(LOCAL_MAP_URL);
-    if (res.ok) {
-      const localData = await res.json();
-      if (localData && (localData.primary?.length || localData.minor?.length)) {
-        malangRoads = localData;
-        mapMaskCanvas = null;
-        return;
-      }
-    }
-  } catch (e) {}
+  const cached = await idbGet(IDB_KEY);
+  if (cached && (cached.primary?.length || cached.minor?.length)) {
+    malangRoads = cached;
+    mapMaskCanvas = null;
+    return;
+  }
 
-  // 2. Fallback otomatis ke Overpass API jika file lokal belum dibuat
-  const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
+  // Satu request tunggal agar semua layer (primary, secondary, residential/minor, rail, water) datang serentak
+  const query = `[out:json][timeout:30];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
   const endpoints = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
   ];
 
   for (const url of endpoints) {
     try {
-      const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query)
+      });
       if (!res.ok) continue;
       const data = await res.json();
       const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
@@ -871,6 +900,7 @@ async function initGreaterMalangMap() {
       if (parsed.primary.length || parsed.minor.length) {
         malangRoads = parsed;
         mapMaskCanvas = null;
+        idbSet(IDB_KEY, parsed);
         return;
       }
     } catch (err) {}
@@ -898,3 +928,5 @@ renderIcons();
 if (location.hash.startsWith('#proyek-')) syncHash();
 initGreaterMalangMap();
 </script>
+</body>
+</html>
