@@ -1,0 +1,82 @@
+import json
+import math
+import urllib.request
+import urllib.parse
+import os
+
+BBOX = (-8.045, 112.565, -7.905, 112.765)  # south, west, north, east
+
+query = f"""
+[out:json][timeout:60];
+(
+  way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"]({BBOX[0]},{BBOX[1]},{BBOX[2]},{BBOX[3]});
+  way["railway"="rail"]({BBOX[0]},{BBOX[1]},{BBOX[2]},{BBOX[3]});
+  way["waterway"~"river|stream"]({BBOX[0]},{BBOX[1]},{BBOX[2]},{BBOX[3]});
+);
+out geom;
+"""
+
+def perpendicular_distance(pt, line_start, line_end):
+    x, y = pt
+    x1, y1 = line_start
+    x2, y2 = line_end
+    dx, dy = x2 - x1, y2 - y1
+    if dx == 0 and dy == 0:
+        return math.hypot(x - x1, y - y1)
+    t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - (x1 + t * dx), y - (y1 + t * dy))
+
+def simplify_line(points, tolerance=0.00008):
+    if len(points) <= 2:
+        return points
+    dmax, index = 0.0, 0
+    for i in range(1, len(points) - 1):
+        d = perpendicular_distance(points[i], points[0], points[-1])
+        if d > dmax:
+            index, dmax = i, d
+    if dmax > tolerance:
+        res1 = simplify_line(points[:index + 1], tolerance)
+        res2 = simplify_line(points[index:], tolerance)
+        return res1[:-1] + res2
+    return [points[0], points[-1]]
+
+print("Mengunduh data asli OpenStreetMap Greater Malang...")
+url = "https://overpass-api.de/api/interpreter"
+data = urllib.parse.urlencode({"data": query}).encode("utf-8")
+req = urllib.request.Request(url, data=data, headers={"User-Agent": "MalangMapExporter/1.0"})
+
+with urllib.request.urlopen(req, timeout=90) as resp:
+    raw = json.loads(resp.read().decode("utf-8"))
+
+result = {"primary": [], "secondary": [], "minor": [], "water": [], "rail": []}
+
+for el in raw.get("elements", []):
+    geom = el.get("geometry", [])
+    if len(geom) < 2:
+        continue
+    raw_pts = [(g["lat"], g["lon"]) for g in geom]
+    simp_pts = simplify_line(raw_pts, tolerance=0.00008)
+    pts = [[round(lat, 4), round(lon, 4)] for lat, lon in simp_pts]
+    if len(pts) < 2:
+        continue
+
+    tags = el.get("tags", {})
+    if "waterway" in tags:
+        result["water"].append(pts)
+    elif "railway" in tags:
+        result["rail"].append(pts)
+    elif tags.get("highway") in ("motorway", "trunk", "primary"):
+        result["primary"].append(pts)
+    elif tags.get("highway") in ("secondary", "tertiary"):
+        result["secondary"].append(pts)
+    else:
+        result["minor"].append(pts)
+
+os.makedirs("assets", exist_ok=True)
+out_path = os.path.join("assets", "malang-roads.json")
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(result, f, separators=(",", ":"))
+
+size_kb = os.path.getsize(out_path) / 1024
+print(f"Berhasil disimpan ke {out_path} ({size_kb:.1f} KB)")
+print({k: len(v) for k, v in result.items()})
