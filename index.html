@@ -621,11 +621,11 @@ const MALANG_NODES = [
 // Palet Light Mode diperjelas (Teal/Cyan/Emerald) agar pola jalan tampil jelas namun tetap halus
 const ELEMENT_PALETTE = {
   light: [
-    [13, 148, 136],  // Teal 600
-    [8, 145, 178],   // Cyan 600
-    [5, 150, 105],   // Emerald 600
-    [2, 132, 199],   // Sky 600
-    [15, 118, 110]   // Teal 700
+    [153, 246, 228], // Soft Teal (#99F6E4)
+    [165, 243, 252], // Soft Cyan (#A5F3FC)
+    [167, 243, 208], // Soft Emerald (#A7F3D0)
+    [186, 230, 253], // Soft Sky (#BAE6FD)
+    [204, 251, 241]  // Soft Mint (#CCFBF1)
   ],
   dark: [
     [20, 184, 166],  // Teal 500
@@ -689,11 +689,11 @@ function buildMapMask(w, h, dpr, isDark) {
 
   // Kontras baseStyles dikalibrasi khusus agar jelas di Light Mode (#FFFFFF) dan Dark Mode (#0B1120)
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(26, 38, 64, 0.90)' : 'rgba(203, 213, 225, 0.82)', width: 0.85 },
-    secondary: { stroke: isDark ? 'rgba(34, 49, 82, 0.92)' : 'rgba(186, 198, 214, 0.88)', width: 1.25 },
-    primary:   { stroke: isDark ? 'rgba(45, 64, 104, 0.94)' : 'rgba(148, 163, 184, 0.90)', width: 1.75 },
-    water:     { stroke: isDark ? 'rgba(26, 54, 82, 0.90)' : 'rgba(125, 211, 252, 0.85)', width: 2.10 },
-    rail:      { stroke: isDark ? 'rgba(38, 55, 90, 0.90)' : 'rgba(168, 180, 196, 0.88)', width: 1.25, dash: [4, 4] }
+    minor:     { stroke: isDark ? 'rgba(26, 38, 64, 0.90)' : 'rgba(226, 232, 240, 0.60)', width: 0.80 },
+    secondary: { stroke: isDark ? 'rgba(34, 49, 82, 0.92)' : 'rgba(203, 213, 225, 0.65)', width: 1.15 },
+    primary:   { stroke: isDark ? 'rgba(45, 64, 104, 0.94)' : 'rgba(186, 198, 214, 0.70)', width: 1.55 },
+    water:     { stroke: isDark ? 'rgba(26, 54, 82, 0.90)' : 'rgba(186, 230, 253, 0.65)', width: 1.90 },
+    rail:      { stroke: isDark ? 'rgba(38, 55, 90, 0.90)' : 'rgba(203, 213, 225, 0.65)', width: 1.15, dash: [4, 4] }
   };
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
@@ -766,7 +766,7 @@ function renderAnimatedMalangMap(now) {
   bCtx.globalCompositeOperation = 'source-over';
   bCtx.clearRect(0, 0, w, h);
 
-  const maxBaseAlpha = isDark ? (isMobile ? 0.52 : 0.46) : (isMobile ? 0.50 : 0.44);
+  const maxBaseAlpha = isDark ? (isMobile ? 0.52 : 0.46) : (isMobile ? 0.34 : 0.30);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -803,12 +803,12 @@ function renderAnimatedMalangMap(now) {
     hCtx.globalCompositeOperation = 'source-over';
     hCtx.clearRect(0, 0, w, h);
 
-    const magentaRGB = isDark ? [236, 72, 153] : [219, 39, 119];
+    const magentaRGB = isDark ? [236, 72, 153] : [244, 114, 182];
     const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
     const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
     const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
     const hoverRadius = isMobile ? Math.min(w, h) * 0.36 : Math.max(w, h) * 0.16;
-    const hAlpha = hoverIntensity * (isDark ? 0.65 : 0.55);
+    const hAlpha = hoverIntensity * (isDark ? 0.65 : 0.40);
 
     const hGrad = hCtx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hoverRadius);
     hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
