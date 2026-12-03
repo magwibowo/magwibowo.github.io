@@ -564,10 +564,10 @@ goSlide(0); play();
 })();
 
 /* =====================================================================
-   GREATER MALANG STREETMAP NETWORK (100% AUTHENTIC OPENSTREETMAP DATA)
+   GREATER MALANG STREETMAP NETWORK (STATIC LOCAL OSM + FALLBACK)
    ===================================================================== */
 const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
-const CACHE_KEY = 'greater_malang_osm_authentic_v1';
+const LOCAL_MAP_URL = 'assets/malang-roads.json';
 
 let malangRoads = null;
 let mapMaskCanvas = null;
@@ -603,7 +603,6 @@ const MALANG_NODES = [
 ];
 
 const ELEMENT_PALETTE = {
-  // Light mode: pastel lembut agar teks gelap (#1E293B) tetap kontras tinggi
   light: [
     [153, 246, 228], // Soft Teal
     [165, 243, 252], // Soft Cyan
@@ -611,7 +610,6 @@ const ELEMENT_PALETTE = {
     [186, 230, 253], // Soft Sky
     [204, 251, 241]  // Soft Mint
   ],
-  // Dark mode: deep muted tones agar teks terang (#F1F5F9) tetap tajam terbaca
   dark: [
     [13, 79, 75],    // Deep Teal
     [14, 68, 86],    // Deep Cyan
@@ -648,7 +646,6 @@ function projectCoord(lat, lon, width, height) {
   const yMax = latToMercatorY(BBOX.north);
   const mapW = xMax - xMin, mapH = yMax - yMin;
 
-  // Menjaga kepadatan jalan asli tetap rapat di layar portrait mobile maupun landscape desktop
   const scale = width < 768
     ? Math.max(width / (mapW * 0.55), height / mapH)
     : Math.max(width / mapW, height / mapH);
@@ -671,7 +668,6 @@ function buildMapMask(w, h, dpr, isDark) {
   const mCtx = c.getContext('2d');
   mCtx.scale(dpr, dpr);
 
-  // baseStyles mendekati warna background (#FFFFFF & #0B1120) agar kontras teks tetap tajam
   const baseStyles = {
     minor:     { stroke: isDark ? 'rgba(17, 25, 45, 0.92)' : 'rgba(241, 245, 249, 0.90)', width: 0.75 },
     secondary: { stroke: isDark ? 'rgba(23, 34, 58, 0.92)' : 'rgba(226, 232, 240, 0.90)', width: 1.15 },
@@ -749,7 +745,7 @@ function renderAnimatedMalangMap(now) {
   bCtx.globalCompositeOperation = 'source-over';
   bCtx.clearRect(0, 0, w, h);
 
-const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28);
+  const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -787,13 +783,11 @@ const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28
     hCtx.clearRect(0, 0, w, h);
 
     const magentaRGB = isDark ? [131, 24, 67] : [251, 207, 232];
-    // ...
-    const hAlpha = hoverIntensity * (isDark ? 0.55 : 0.45);
     const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
     const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
     const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
     const hoverRadius = isMobile ? Math.min(w, h) * 0.34 : Math.max(w, h) * 0.15;
-    
+    const hAlpha = hoverIntensity * (isDark ? 0.55 : 0.45);
 
     const hGrad = hCtx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hoverRadius);
     hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
@@ -815,8 +809,8 @@ const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28
     const pulse = (Math.sin(now * blinkSpeed + idx * 1.37) + 1) / 2;
     const easePulse = pulse * pulse * (3 - 2 * pulse);
     const activeColor = isDark ? '#EC4899' : '#F472B6';
-    const haloHex = Math.round(8 + easePulse * 38).toString(16).padStart(2, '0');
-    const coreHex = Math.round(30 + easePulse * 185).toString(16).padStart(2, '0');
+    const haloHex = Math.round(8 + easePulse * 34).toString(16).padStart(2, '0');
+    const coreHex = Math.round(28 + easePulse * 170).toString(16).padStart(2, '0');
 
     ctx.beginPath();
     ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
@@ -833,84 +827,53 @@ const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28
   requestAnimationFrame(renderAnimatedMalangMap);
 }
 
-async function fetchOverpassQuery(query, endpoints) {
-  for (const url of endpoints) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 18000);
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(query),
-        signal: controller.signal
-      });
-      clearTimeout(timer);
-      if (!res.ok) continue;
-      return await res.json();
-    } catch (e) {}
-  }
-  return null;
-}
-
-function parseOsmElements(elements, targetObj) {
-  (elements || []).forEach(el => {
-    if (!el.geometry || el.geometry.length < 2) return;
-    const pts = el.geometry
-      .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
-      .map(g => [+g.lat.toFixed(4), +g.lon.toFixed(4)]);
-    const t = el.tags || {};
-    if (t.waterway) targetObj.water.push(pts);
-    else if (t.railway) targetObj.rail.push(pts);
-    else if (['motorway', 'trunk', 'primary'].includes(t.highway)) targetObj.primary.push(pts);
-    else if (['secondary', 'tertiary'].includes(t.highway)) targetObj.secondary.push(pts);
-    else targetObj.minor.push(pts);
-  });
-}
-
 async function initGreaterMalangMap() {
   requestAnimationFrame(renderAnimatedMalangMap);
 
+  // 1. Prioritas utama: Muat file JSON statis lokal (instan < 100ms di GitHub Pages)
   try {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const parsedCache = JSON.parse(cached);
-      if (parsedCache && (parsedCache.primary?.length || parsedCache.minor?.length)) {
-        malangRoads = parsedCache;
+    const res = await fetch(LOCAL_MAP_URL);
+    if (res.ok) {
+      const localData = await res.json();
+      if (localData && (localData.primary?.length || localData.minor?.length)) {
+        malangRoads = localData;
         mapMaskCanvas = null;
         return;
       }
     }
   } catch (e) {}
 
+  // 2. Fallback otomatis ke Overpass API jika file lokal belum dibuat
+  const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
   const endpoints = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter'
   ];
 
-  // Tahap 1: Unduh arteri, kolektor, rel, & sungai lebih dulu (cepat < 1 detik) agar peta asli langsung tampil
-  const mainQuery = `[out:json][timeout:15];(way["highway"~"motorway|trunk|primary|secondary|tertiary"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
-  const mainData = await fetchOverpassQuery(mainQuery, endpoints);
-
-  const combined = { primary: [], secondary: [], minor: [], rail: [], water: [] };
-  if (mainData && mainData.elements) {
-    parseOsmElements(mainData.elements, combined);
-    malangRoads = combined;
-    mapMaskCanvas = null;
-  }
-
-  // Tahap 2: Lengkapi dengan jalan perumahan/lokal (residential) untuk detail penuh Greater Malang
-  const minorQuery = `[out:json][timeout:20];way["highway"="residential"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});out geom;`;
-  const minorData = await fetchOverpassQuery(minorQuery, endpoints);
-
-  if (minorData && minorData.elements) {
-    parseOsmElements(minorData.elements, combined);
-    malangRoads = { ...combined };
-    mapMaskCanvas = null;
-  }
-
-  if (combined.primary.length || combined.minor.length) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(combined)); } catch (e) {}
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+      (data.elements || []).forEach(el => {
+        if (!el.geometry || el.geometry.length < 2) return;
+        const pts = el.geometry
+          .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
+          .map(g => [+g.lat.toFixed(4), +g.lon.toFixed(4)]);
+        const t = el.tags || {};
+        if (t.waterway) parsed.water.push(pts);
+        else if (t.railway) parsed.rail.push(pts);
+        else if (['motorway', 'trunk', 'primary'].includes(t.highway)) parsed.primary.push(pts);
+        else if (['secondary', 'tertiary'].includes(t.highway)) parsed.secondary.push(pts);
+        else parsed.minor.push(pts);
+      });
+      if (parsed.primary.length || parsed.minor.length) {
+        malangRoads = parsed;
+        mapMaskCanvas = null;
+        return;
+      }
+    } catch (err) {}
   }
 }
 
@@ -934,5 +897,4 @@ window.addEventListener('touchend', () => { mousePos.active = false; });
 renderIcons();
 if (location.hash.startsWith('#proyek-')) syncHash();
 initGreaterMalangMap();
-
 </script>
