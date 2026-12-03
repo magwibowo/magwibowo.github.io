@@ -35,7 +35,7 @@ try {
 :root {
   --bg-page: #FFFFFF;
   --text-main: #1E293B;
-  --card-bg: rgba(255, 255, 255, 0.94);
+  --card-bg: rgba(255, 255, 255, 0.92);
   --card-border: #E2E8F0;
 }
 html.dark {
@@ -103,6 +103,12 @@ section { scroll-margin-top: 6rem; }
 <div class="malang-map-bg" aria-hidden="true">
   <canvas id="malang-canvas" class="w-full h-full block"></canvas>
 </div>
+
+<!-- KONTROL UKURAN PETA (RINGAN / LUAS) -->
+<button id="map-scope-btn" title="Ganti cakupan peta latar" class="fixed bottom-4 right-4 z-30 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 backdrop-blur border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500 shadow-sm flex items-center gap-1.5 transition">
+  <span id="map-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+  <span id="map-scope-label">Peta: Inti Malang</span>
+</button>
 
 <div id="toast" class="fixed top-5 right-5 z-[60] -translate-y-40 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-teal-600 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold"></div>
 
@@ -564,67 +570,76 @@ goSlide(0); play();
 })();
 
 /* =====================================================================
-   GREATER MALANG STREETMAP NETWORK (SINGLE-FILE HTML + INDEXEDDB CACHE)
+   MALANG STREETMAP NETWORK (LIGHT/DARK CALIBRATED + COMPACT MOBILE SCOPE)
    ===================================================================== */
-const BBOX = { south: -8.045, west: 112.565, north: -7.905, east: 112.765 };
-const IDB_NAME = 'MalangMapDB';
+const MAP_SCOPES = {
+  // Opsi Peta Lebih Kecil & Cepat (Inti Kota Malang: Tugu - Ijen - Soehat - Sawojajar - Sukun)
+  core: {
+    label: 'Peta: Inti Malang',
+    bbox: { south: -8.005, west: 112.600, north: -7.940, east: 112.675 }
+  },
+  // Opsi Peta Luas (Greater Malang)
+  greater: {
+    label: 'Peta: Greater Malang',
+    bbox: { south: -8.045, west: 112.565, north: -7.905, east: 112.765 }
+  }
+};
+
+// Default otomatis: Inti Malang di mobile (lebih ringan & padat) atau Greater Malang di desktop
+let currentScopeKey = localStorage.getItem('malang_map_scope') || (window.innerWidth < 768 ? 'core' : 'greater');
+if (!MAP_SCOPES[currentScopeKey]) currentScopeKey = 'core';
+
+const IDB_NAME = 'MalangMapDB_v2';
 const IDB_STORE = 'roads';
-const IDB_KEY = 'greater_malang_osm_v1';
 
 let malangRoads = null;
 let mapMaskCanvas = null;
-let mapMaskSize = { w: 0, h: 0, dark: null };
+let mapMaskSize = { w: 0, h: 0, dark: null, scope: null };
 let mousePos = { x: -9999, y: -9999, active: false };
 let hoverIntensity = 0;
 
 const MALANG_NODES = [
-  { lat: -7.9771, lon: 112.6340, r: 2.0 }, { lat: -7.9826, lon: 112.6308, r: 2.0 },
-  { lat: -7.9778, lon: 112.6372, r: 1.5 }, { lat: -7.9765, lon: 112.6312, r: 1.5 },
-  { lat: -7.9666, lon: 112.6256, r: 1.5 }, { lat: -7.9722, lon: 112.6238, r: 1.5 },
-  { lat: -7.9698, lon: 112.6328, r: 1.5 }, { lat: -7.9845, lon: 112.6345, r: 1.5 },
-  { lat: -7.9882, lon: 112.6318, r: 1.5 }, { lat: -7.9648, lon: 112.6335, r: 1.5 },
-  { lat: -7.9745, lon: 112.6282, r: 1.5 }, { lat: -7.9735, lon: 112.6625, r: 2.0 },
-  { lat: -7.9685, lon: 112.6585, r: 1.5 }, { lat: -7.9775, lon: 112.6565, r: 1.5 },
-  { lat: -7.9795, lon: 112.6655, r: 1.5 }, { lat: -7.9815, lon: 112.6685, r: 1.5 },
-  { lat: -7.9785, lon: 112.6765, r: 1.5 }, { lat: -7.9865, lon: 112.6615, r: 1.5 },
-  { lat: -7.9625, lon: 112.6635, r: 1.5 }, { lat: -7.9895, lon: 112.6155, r: 2.0 },
-  { lat: -7.9835, lon: 112.6242, r: 1.5 }, { lat: -7.9945, lon: 112.6125, r: 1.5 },
-  { lat: -7.9985, lon: 112.6185, r: 1.5 }, { lat: -8.0045, lon: 112.6255, r: 1.5 },
-  { lat: -7.9875, lon: 112.6055, r: 1.5 }, { lat: -7.9925, lon: 112.6245, r: 1.5 },
-  { lat: -7.9720, lon: 112.6065, r: 2.0 }, { lat: -7.9625, lon: 112.6085, r: 1.5 },
-  { lat: -7.9675, lon: 112.5985, r: 1.5 }, { lat: -7.9595, lon: 112.5955, r: 1.5 },
-  { lat: -7.9545, lon: 112.5895, r: 1.5 }, { lat: -7.9515, lon: 112.5985, r: 1.5 },
-  { lat: -7.9665, lon: 112.5865, r: 1.5 }, { lat: -7.9792, lon: 112.6168, r: 1.5 },
-  { lat: -7.9635, lon: 112.6945, r: 1.5 }, { lat: -7.9725, lon: 112.7125, r: 1.5 },
-  { lat: -7.9815, lon: 112.7285, r: 1.5 }, { lat: -7.9925, lon: 112.7425, r: 1.5 },
-  { lat: -8.0045, lon: 112.7565, r: 2.0 }, { lat: -8.0085, lon: 112.7515, r: 1.5 },
-  { lat: -7.9965, lon: 112.7585, r: 1.5 }, { lat: -7.9465, lon: 112.6156, r: 2.0 },
-  { lat: -7.9525, lon: 112.6138, r: 1.5 }, { lat: -7.9602, lon: 112.6175, r: 1.5 },
-  { lat: -7.9425, lon: 112.6415, r: 1.5 }, { lat: -7.9555, lon: 112.6465, r: 1.5 },
-  { lat: -7.9885, lon: 112.6415, r: 1.5 }, { lat: -7.9985, lon: 112.6365, r: 1.5 }
+  { lat: -7.9771, lon: 112.6340, r: 2.2 }, { lat: -7.9826, lon: 112.6308, r: 2.2 },
+  { lat: -7.9778, lon: 112.6372, r: 1.6 }, { lat: -7.9765, lon: 112.6312, r: 1.6 },
+  { lat: -7.9666, lon: 112.6256, r: 1.6 }, { lat: -7.9722, lon: 112.6238, r: 1.6 },
+  { lat: -7.9698, lon: 112.6328, r: 1.6 }, { lat: -7.9845, lon: 112.6345, r: 1.6 },
+  { lat: -7.9882, lon: 112.6318, r: 1.6 }, { lat: -7.9648, lon: 112.6335, r: 1.6 },
+  { lat: -7.9745, lon: 112.6282, r: 1.6 }, { lat: -7.9735, lon: 112.6625, r: 2.2 },
+  { lat: -7.9685, lon: 112.6585, r: 1.6 }, { lat: -7.9775, lon: 112.6565, r: 1.6 },
+  { lat: -7.9795, lon: 112.6655, r: 1.6 }, { lat: -7.9815, lon: 112.6685, r: 1.6 },
+  { lat: -7.9865, lon: 112.6615, r: 1.6 }, { lat: -7.9625, lon: 112.6635, r: 1.6 },
+  { lat: -7.9895, lon: 112.6155, r: 2.2 }, { lat: -7.9835, lon: 112.6242, r: 1.6 },
+  { lat: -7.9945, lon: 112.6125, r: 1.6 }, { lat: -7.9985, lon: 112.6185, r: 1.6 },
+  { lat: -7.9720, lon: 112.6065, r: 2.2 }, { lat: -7.9625, lon: 112.6085, r: 1.6 },
+  { lat: -7.9595, lon: 112.6025, r: 1.6 }, { lat: -7.9792, lon: 112.6168, r: 1.6 },
+  { lat: -7.9465, lon: 112.6156, r: 2.2 }, { lat: -7.9525, lon: 112.6138, r: 1.6 },
+  { lat: -7.9602, lon: 112.6175, r: 1.6 }, { lat: -7.9425, lon: 112.6415, r: 1.6 },
+  { lat: -7.9555, lon: 112.6465, r: 1.6 }, { lat: -7.9885, lon: 112.6415, r: 1.6 },
+  { lat: -7.9985, lon: 112.6365, r: 1.6 }
 ];
 
+// Palet Light Mode diperjelas (Teal/Cyan/Emerald) agar pola jalan tampil jelas namun tetap halus
 const ELEMENT_PALETTE = {
   light: [
-    [153, 246, 228], // Soft Teal
-    [165, 243, 252], // Soft Cyan
-    [167, 243, 208], // Soft Emerald
-    [186, 230, 253], // Soft Sky
-    [204, 251, 241]  // Soft Mint
+    [13, 148, 136],  // Teal 600
+    [8, 145, 178],   // Cyan 600
+    [5, 150, 105],   // Emerald 600
+    [2, 132, 199],   // Sky 600
+    [15, 118, 110]   // Teal 700
   ],
   dark: [
-    [13, 79, 75],    // Deep Teal
-    [14, 68, 86],    // Deep Cyan
-    [10, 74, 58],    // Deep Emerald
-    [19, 58, 92],    // Deep Slate-Blue
-    [15, 82, 87]     // Deep Aqua
+    [20, 184, 166],  // Teal 500
+    [6, 182, 212],   // Cyan 500
+    [16, 185, 129],  // Emerald 500
+    [14, 165, 233],  // Sky 500
+    [13, 148, 136]   // Teal 600
   ]
 };
 
 const AMBIENT_BLOBS = Array.from({ length: 10 }, (_, i) => ({
   x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.8,
   tx: 0.1 + Math.random() * 0.8, ty: 0.1 + Math.random() * 0.8,
-  rRatio: 0.15 + (i % 4) * 0.02, phase: i * 0.9,
+  rRatio: 0.16 + (i % 4) * 0.025, phase: i * 0.9,
   speed: 0.0014 + (i % 3) * 0.0003, colorIdx: i % 5
 }));
 
@@ -642,14 +657,16 @@ function latToMercatorY(lat) {
 }
 
 function projectCoord(lat, lon, width, height) {
-  const xMin = (BBOX.west * Math.PI) / 180;
-  const xMax = (BBOX.east * Math.PI) / 180;
-  const yMin = latToMercatorY(BBOX.south);
-  const yMax = latToMercatorY(BBOX.north);
+  const bbox = MAP_SCOPES[currentScopeKey].bbox;
+  const xMin = (bbox.west * Math.PI) / 180;
+  const xMax = (bbox.east * Math.PI) / 180;
+  const yMin = latToMercatorY(bbox.south);
+  const yMax = latToMercatorY(bbox.north);
   const mapW = xMax - xMin, mapH = yMax - yMin;
 
+  // Proporsional untuk portrait mobile & landscape desktop
   const scale = width < 768
-    ? Math.max(width / (mapW * 0.55), height / mapH)
+    ? Math.max(width / (mapW * 0.65), height / mapH)
     : Math.max(width / mapW, height / mapH);
 
   const centerX = ((112.634 * Math.PI) / 180 - xMin) * scale;
@@ -670,12 +687,13 @@ function buildMapMask(w, h, dpr, isDark) {
   const mCtx = c.getContext('2d');
   mCtx.scale(dpr, dpr);
 
+  // Kontras baseStyles dikalibrasi khusus agar jelas di Light Mode (#FFFFFF) dan Dark Mode (#0B1120)
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(17, 25, 45, 0.92)' : 'rgba(241, 245, 249, 0.90)', width: 0.75 },
-    secondary: { stroke: isDark ? 'rgba(23, 34, 58, 0.92)' : 'rgba(226, 232, 240, 0.90)', width: 1.15 },
-    primary:   { stroke: isDark ? 'rgba(30, 44, 72, 0.90)' : 'rgba(203, 213, 225, 0.85)', width: 1.65 },
-    water:     { stroke: isDark ? 'rgba(19, 36, 58, 0.88)' : 'rgba(224, 242, 254, 0.85)', width: 2.00 },
-    rail:      { stroke: isDark ? 'rgba(25, 37, 62, 0.88)' : 'rgba(226, 232, 240, 0.85)', width: 1.15, dash: [4, 4] }
+    minor:     { stroke: isDark ? 'rgba(26, 38, 64, 0.90)' : 'rgba(203, 213, 225, 0.82)', width: 0.85 },
+    secondary: { stroke: isDark ? 'rgba(34, 49, 82, 0.92)' : 'rgba(186, 198, 214, 0.88)', width: 1.25 },
+    primary:   { stroke: isDark ? 'rgba(45, 64, 104, 0.94)' : 'rgba(148, 163, 184, 0.90)', width: 1.75 },
+    water:     { stroke: isDark ? 'rgba(26, 54, 82, 0.90)' : 'rgba(125, 211, 252, 0.85)', width: 2.10 },
+    rail:      { stroke: isDark ? 'rgba(38, 55, 90, 0.90)' : 'rgba(168, 180, 196, 0.88)', width: 1.25, dash: [4, 4] }
   };
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
@@ -697,7 +715,7 @@ function buildMapMask(w, h, dpr, isDark) {
   });
   mCtx.setLineDash([]);
   mapMaskCanvas = c;
-  mapMaskSize = { w, h, dark: isDark };
+  mapMaskSize = { w, h, dark: isDark, scope: currentScopeKey };
 }
 
 const baseGlowCanvas = document.createElement('canvas');
@@ -714,7 +732,8 @@ function renderAnimatedMalangMap(now) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const isMobile = w < 768;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Batasi DPR ke 1.5 di mobile agar memori & GPU HP ringan
+  const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
   const isDark = document.documentElement.classList.contains('dark');
   const targetW = Math.round(w * dpr);
   const targetH = Math.round(h * dpr);
@@ -728,7 +747,7 @@ function renderAnimatedMalangMap(now) {
     hoverGlowCanvas.height = targetH;
   }
 
-  if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark) {
+  if (!mapMaskCanvas || mapMaskSize.w !== w || mapMaskSize.h !== h || mapMaskSize.dark !== isDark || mapMaskSize.scope !== currentScopeKey) {
     buildMapMask(w, h, dpr, isDark);
   }
 
@@ -747,7 +766,7 @@ function renderAnimatedMalangMap(now) {
   bCtx.globalCompositeOperation = 'source-over';
   bCtx.clearRect(0, 0, w, h);
 
-  const maxBaseAlpha = isDark ? (isMobile ? 0.46 : 0.42) : (isMobile ? 0.32 : 0.28);
+  const maxBaseAlpha = isDark ? (isMobile ? 0.52 : 0.46) : (isMobile ? 0.50 : 0.44);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
@@ -758,7 +777,7 @@ function renderAnimatedMalangMap(now) {
     const g = Math.round(bgRGB[1] + (targetRGB[1] - bgRGB[1]) * wave);
     const b = Math.round(bgRGB[2] + (targetRGB[2] - bgRGB[2]) * wave);
     const cx = blob.x * w, cy = blob.y * h;
-    const radius = isMobile ? Math.max(w, h) * 0.28 : Math.max(w, h) * blob.rRatio;
+    const radius = isMobile ? Math.max(w, h) * 0.30 : Math.max(w, h) * blob.rRatio;
     const alpha = wave * maxBaseAlpha;
 
     const grad = bCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
@@ -784,12 +803,12 @@ function renderAnimatedMalangMap(now) {
     hCtx.globalCompositeOperation = 'source-over';
     hCtx.clearRect(0, 0, w, h);
 
-    const magentaRGB = isDark ? [131, 24, 67] : [251, 207, 232];
+    const magentaRGB = isDark ? [236, 72, 153] : [219, 39, 119];
     const hr = Math.round(bgRGB[0] + (magentaRGB[0] - bgRGB[0]) * hoverIntensity);
     const hg = Math.round(bgRGB[1] + (magentaRGB[1] - bgRGB[1]) * hoverIntensity);
     const hb = Math.round(bgRGB[2] + (magentaRGB[2] - bgRGB[2]) * hoverIntensity);
-    const hoverRadius = isMobile ? Math.min(w, h) * 0.34 : Math.max(w, h) * 0.15;
-    const hAlpha = hoverIntensity * (isDark ? 0.55 : 0.45);
+    const hoverRadius = isMobile ? Math.min(w, h) * 0.36 : Math.max(w, h) * 0.16;
+    const hAlpha = hoverIntensity * (isDark ? 0.65 : 0.55);
 
     const hGrad = hCtx.createRadialGradient(mousePos.x, mousePos.y, 0, mousePos.x, mousePos.y, hoverRadius);
     hGrad.addColorStop(0, `rgba(${hr}, ${hg}, ${hb}, ${hAlpha.toFixed(3)})`);
@@ -810,9 +829,9 @@ function renderAnimatedMalangMap(now) {
     const blinkSpeed = 0.0028 + (idx % 5) * 0.0006;
     const pulse = (Math.sin(now * blinkSpeed + idx * 1.37) + 1) / 2;
     const easePulse = pulse * pulse * (3 - 2 * pulse);
-    const activeColor = isDark ? '#EC4899' : '#F472B6';
-    const haloHex = Math.round(8 + easePulse * 34).toString(16).padStart(2, '0');
-    const coreHex = Math.round(28 + easePulse * 170).toString(16).padStart(2, '0');
+    const activeColor = isDark ? '#EC4899' : '#DB2777';
+    const haloHex = Math.round(12 + easePulse * 42).toString(16).padStart(2, '0');
+    const coreHex = Math.round(45 + easePulse * 190).toString(16).padStart(2, '0');
 
     ctx.beginPath();
     ctx.arc(x, y, node.r * (1.4 + easePulse * 1.1), 0, Math.PI * 2);
@@ -829,7 +848,6 @@ function renderAnimatedMalangMap(now) {
   requestAnimationFrame(renderAnimatedMalangMap);
 }
 
-/* IndexedDB Helpers (bebas dari batas 5MB localStorage) */
 function idbGet(key) {
   return new Promise(resolve => {
     try {
@@ -857,18 +875,35 @@ function idbSet(key, val) {
   } catch (e) {}
 }
 
-async function initGreaterMalangMap() {
-  requestAnimationFrame(renderAnimatedMalangMap);
+function updateMapBadge(status) {
+  const dot = $('#map-dot');
+  const label = $('#map-scope-label');
+  if (!dot || !label) return;
+  label.textContent = MAP_SCOPES[currentScopeKey].label;
+  if (status === 'ready') {
+    dot.className = 'w-2 h-2 rounded-full bg-teal-500';
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+  }
+}
 
-  const cached = await idbGet(IDB_KEY);
+async function loadMapScope(scopeKey) {
+  currentScopeKey = scopeKey;
+  try { localStorage.setItem('malang_map_scope', scopeKey); } catch (e) {}
+  updateMapBadge('loading');
+
+  const cacheKey = 'osm_malang_' + scopeKey;
+  const cached = await idbGet(cacheKey);
   if (cached && (cached.primary?.length || cached.minor?.length)) {
     malangRoads = cached;
     mapMaskCanvas = null;
+    updateMapBadge('ready');
     return;
   }
 
-  // Satu request tunggal agar semua layer (primary, secondary, residential/minor, rail, water) datang serentak
-  const query = `[out:json][timeout:30];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["railway"="rail"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east});way["waterway"~"river|stream"](${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}););out geom;`;
+  const bbox = MAP_SCOPES[scopeKey].bbox;
+  // Pada mode 'core' (peta lebih kecil & ringan), seluruh layer (primary, secondary, residential, rail, water) diunduh jauh lebih cepat
+  const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"](${bbox.south},${bbox.west},${bbox.north},${bbox.east});way["railway"="rail"](${bbox.south},${bbox.west},${bbox.north},${bbox.east});way["waterway"~"river|stream"](${bbox.south},${bbox.west},${bbox.north},${bbox.east}););out geom;`;
   const endpoints = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
@@ -885,10 +920,11 @@ async function initGreaterMalangMap() {
       if (!res.ok) continue;
       const data = await res.json();
       const parsed = { primary: [], secondary: [], minor: [], rail: [], water: [] };
+      const step = scopeKey === 'core' ? 2 : 3;
       (data.elements || []).forEach(el => {
         if (!el.geometry || el.geometry.length < 2) return;
         const pts = el.geometry
-          .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % 2 === 0)
+          .filter((_, idx) => idx === 0 || idx === el.geometry.length - 1 || idx % step === 0)
           .map(g => [+g.lat.toFixed(4), +g.lon.toFixed(4)]);
         const t = el.tags || {};
         if (t.waterway) parsed.water.push(pts);
@@ -900,12 +936,18 @@ async function initGreaterMalangMap() {
       if (parsed.primary.length || parsed.minor.length) {
         malangRoads = parsed;
         mapMaskCanvas = null;
-        idbSet(IDB_KEY, parsed);
+        idbSet(cacheKey, parsed);
+        updateMapBadge('ready');
         return;
       }
     } catch (err) {}
   }
 }
+
+$('#map-scope-btn').onclick = () => {
+  const nextScope = currentScopeKey === 'core' ? 'greater' : 'core';
+  loadMapScope(nextScope);
+};
 
 window.addEventListener('resize', () => { mapMaskCanvas = null; });
 window.addEventListener('mousemove', e => {
@@ -926,7 +968,8 @@ window.addEventListener('touchend', () => { mousePos.active = false; });
 
 renderIcons();
 if (location.hash.startsWith('#proyek-')) syncHash();
-initGreaterMalangMap();
+requestAnimationFrame(renderAnimatedMalangMap);
+loadMapScope(currentScopeKey);
 </script>
 </body>
 </html>
