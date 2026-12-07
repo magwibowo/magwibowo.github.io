@@ -779,7 +779,7 @@ function renderAnimatedMalangMap(now) {
   bCtx.globalCompositeOperation = 'source-over';
   bCtx.clearRect(0, 0, w, h);
 
-  const maxBaseAlpha = isDark ? (isMobile ? 0.52 : 0.46) : (isMobile ? 0.34 : 0.30);
+  const maxBaseAlpha = isDark ? (isMobile ? 0.32 : 0.46) : (isMobile ? 0.34 : 0.56);
 
   AMBIENT_BLOBS.forEach(blob => {
     blob.x += (blob.tx - blob.x) * 0.015;
