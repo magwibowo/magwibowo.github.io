@@ -385,8 +385,21 @@ const ORGS = [
 ];
 
 const CERTS = [
-  ['Programming & Software Development','code-2',[['Course OOP','ID-Networks','2026','LIDN-3531666598'],['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']]],
-  ['Data & Cloud','cloud',[['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']]]
+  ['Programming & Software Development','code-2',[
+    ['Course OOP','ID-Networks','2026','LIDN-3531666598'],
+    ['Pemrograman Dart Dasar','ID-Networks','2026','LIDN-3662853763'],
+    ['Memulai Pemrograman dengan Python','Dicoding Indonesia','2026','0LZ0JD320X65'],
+    ['Belajar Dasar Pemrograman JavaScript','Dicoding Indonesia','2026','MRZMVKMOKZYQ'],
+    ['Belajar Dasar Structured Query Language (SQL)','Dicoding Indonesia','2026','0LZ0J3VR3X65'],
+    ['Belajar Dasar Pemrograman Web','Dicoding Indonesia','2026','JMZVLGQ4RXN9'],
+    ['Belajar Membuat Front-End Web untuk Pemula','Dicoding Indonesia','2026','MRZMVD5YRZYQ']
+  ]],
+  ['Data, Cloud & Cybersecurity','cloud',[
+    ['Google Cloud Cybersecurity Certificate','Google Skills','2026','b4aadbe7-cb60-4a15-bc3a-3fe6f7869865','https://www.credly.com/earner/earned/badge/b4aadbe7-cb60-4a15-bc3a-3fe6f7869865'],
+    ['Belajar Machine Learning untuk Pemula','Dicoding Indonesia','2026','JLX1K3G3GP72'],
+    ['Belajar Dasar Data Science','Dicoding Indonesia','2026','QLZ9N1L37Z5D'],
+    ['Belajar Dasar Cloud dan Gen AI di AWS','Dicoding Indonesia','2021','NVP71N41OPR0']
+  ]]
 ];
 
 const LICENSES = [
@@ -689,11 +702,11 @@ function buildMapMask(w, h, dpr, isDark) {
 
   // Kontras baseStyles dikalibrasi khusus agar jelas di Light Mode (#FFFFFF) dan Dark Mode (#0B1120)
   const baseStyles = {
-    minor:     { stroke: isDark ? 'rgba(26, 38, 64, 0.90)' : 'rgba(226, 232, 240, 0.60)', width: 0.80 },
-    secondary: { stroke: isDark ? 'rgba(34, 49, 82, 0.92)' : 'rgba(203, 213, 225, 0.65)', width: 1.15 },
-    primary:   { stroke: isDark ? 'rgba(45, 64, 104, 0.94)' : 'rgba(186, 198, 214, 0.70)', width: 1.55 },
-    water:     { stroke: isDark ? 'rgba(26, 54, 82, 0.90)' : 'rgba(186, 230, 253, 0.65)', width: 1.90 },
-    rail:      { stroke: isDark ? 'rgba(38, 55, 90, 0.90)' : 'rgba(203, 213, 225, 0.65)', width: 1.15, dash: [4, 4] }
+    minor:     { stroke: isDark ? 'rgba(26, 38, 64, 0.55)' : 'rgba(226, 232, 240, 0.25)', width: 0.80 },
+    secondary: { stroke: isDark ? 'rgba(34, 49, 82, 0.60)' : 'rgba(203, 213, 225, 0.30)', width: 1.15 },
+    primary:   { stroke: isDark ? 'rgba(45, 64, 104, 0.65)' : 'rgba(186, 198, 214, 0.40)', width: 1.55 },
+    water:     { stroke: isDark ? 'rgba(26, 54, 82, 0.55)' : 'rgba(186, 230, 253, 0.30)', width: 1.90 },
+    rail:      { stroke: isDark ? 'rgba(38, 55, 90, 0.55)' : 'rgba(203, 213, 225, 0.30)', width: 1.15, dash: [4, 4] }
   };
 
   ['minor', 'secondary', 'water', 'rail', 'primary'].forEach(layer => {
